@@ -5227,30 +5227,31 @@ html[lang="ar"] .qz__q h3 {
   color: #fff;
   background: #0089a6;
 }
+/* Solid brand colours: a navy thumb with a cyan core, cyan on hover.
+   (No background-attachment: fixed — Chrome painted that thumb see-through.) */
 html::-webkit-scrollbar {
   width: 12px;
 }
 html::-webkit-scrollbar-track {
-  background: var(--bg);
-  border-inline-start: 1px solid var(--line);
+  background: #e6eef3;
 }
 html::-webkit-scrollbar-thumb {
-  border: 3px solid var(--bg);
+  min-height: 48px;
+  border: 3px solid #e6eef3;
   border-radius: 99px;
-  background: linear-gradient(180deg, #00b8db, #0089a6 55%, #0e4a58);
-  background-attachment: fixed;
+  background: linear-gradient(90deg, #061420 0 35%, #00b8db 35% 65%, #061420 65%);
 }
 html::-webkit-scrollbar-thumb:hover {
   border-width: 2px;
-  background: linear-gradient(180deg, #19d3f5, #4a80ff 55%, #7fd8ea);
+  background: #00b8db;
 }
 html::-webkit-scrollbar-thumb:active {
-  background: var(--navy);
+  background: #0089a6;
 }
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: #0089a6 var(--bg);
+    scrollbar-color: #061420 #e6eef3;
   }
 }
 
