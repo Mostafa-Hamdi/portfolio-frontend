@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { contact, waLink } from "@/content/copy";
 import { useSite, prefersReducedMotion } from "./site-context";
-import { Monogram } from "./Nav";
-import { Arrow } from "./Arrow";
-import { Jump } from "./Jump";
+import { Btn } from "./Btn";
+import { Jump, jumpTo } from "./Jump";
 
-const LINKS = ["work", "services", "process", "faq", "contact"] as const;
+const LINKS = ["work", "about", "now", "contact"] as const;
 
 export const SOCIAL_ICONS: Record<string, ReactNode> = {
   LinkedIn: (
@@ -27,270 +26,88 @@ export const SOCIAL_ICONS: Record<string, ReactNode> = {
   Facebook: <path d="M14 8.5h2.5V5H14c-2.6 0-4 1.7-4 4.2V11H8v3.3h2V21h3.4v-6.7H16l.5-3.3h-3.1V9.6c0-.7.3-1.1.6-1.1z" />,
 };
 
-type Trace = { d: string; sx: number; sy: number };
-
 /**
- * FOOTER — "The Board".
- * The brand mark is a chip (hexagon frame) with a gem node at its core, so the
- * footer is a circuit board: the chip sits in the middle and copper traces
- * run from it to every link. Hover a link and a cyan signal travels from the
- * chip to it; hover the chip and every trace lights up. When idle, signals
- * keep flowing at random, and the board's dot grid lights up around the cursor.
+ * FOOTER — the page opened with a laptop, so it ends with one. Its lid opens
+ * as you arrive; press the power button and it shuts, takes you back to the
+ * start, and the first laptop opens again.
  */
 export default function Footer() {
-  const { lang, t } = useSite();
+  const { t } = useSite();
   const f = t.footer;
-  const wa = waLink(t.hero.wa);
-  const board = useRef<HTMLDivElement>(null);
-  const chip = useRef<HTMLAnchorElement>(null);
-  const sigs = useRef<(SVGPathElement | null)[]>([]);
-  const [traces, setTraces] = useState<Trace[]>([]);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [live, setLive] = useState<number | "all" | null>(null);
-  const [now, setNow] = useState<{ time: string; open: boolean } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const [shut, setShut] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // Cairo clock + availability
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { timeZone: "Africa/Cairo", hour: "numeric", minute: "2-digit" });
-    const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "numeric", hourCycle: "h23" });
-    const tick = () => {
-      const d = new Date();
-      const h = Number(hourFmt.format(d));
-      setNow({ time: fmt.format(d), open: h >= 10 && h < 23 });
+    const el = root.current!;
+    const ts = timers.current;
+    if (prefersReducedMotion()) return;
+    let raf = 0;
+    const set = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / Math.min(r.height, innerHeight) / 0.85));
+      el.style.setProperty("--f", p.toFixed(3));
     };
-    tick();
-    const id = setInterval(tick, 20_000);
-    return () => clearInterval(id);
-  }, [lang]);
-
-  // Route a PCB-style trace (straight → 45° → straight) from the chip to every pin.
-  const route = useCallback(() => {
-    const b = board.current;
-    const c = chip.current;
-    if (!b || !c) return;
-    const br = b.getBoundingClientRect();
-    const cr = c.querySelector(".pc__die")?.getBoundingClientRect() ?? c.getBoundingClientRect();
-    const pads = Array.from(b.querySelectorAll<HTMLElement>("[data-pad]"));
-    const cx = cr.left + cr.width / 2;
-    const groups = { l: [] as HTMLElement[], r: [] as HTMLElement[] };
-    pads.forEach((p) => {
-      const r = p.getBoundingClientRect();
-      (r.left + r.width / 2 < cx ? groups.l : groups.r).push(p);
-    });
-    const out: Trace[] = new Array(pads.length);
-    (["l", "r"] as const).forEach((side) => {
-      const list = groups[side];
-      list.forEach((p, i) => {
-        const r = p.getBoundingClientRect();
-        const px = r.left + r.width / 2 - br.left;
-        const py = r.top + r.height / 2 - br.top;
-        const sx = (side === "l" ? cr.left : cr.right) - br.left;
-        const sy = cr.top - br.top + cr.height * (list.length > 1 ? 0.18 + (0.64 * i) / (list.length - 1) : 0.5);
-        const dir = side === "l" ? -1 : 1;
-        const x1 = sx + dir * 22;
-        const dy = py - sy;
-        const k = Math.max(0, Math.min(Math.abs(dy), Math.abs(px - x1) - 26));
-        const x2 = x1 + dir * k;
-        const y2 = sy + Math.sign(dy) * k;
-        out[pads.indexOf(p)] = { sx, sy, d: `M${sx.toFixed(1)} ${sy.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} V${py.toFixed(1)} H${px.toFixed(1)}` };
-      });
-    });
-    setSize({ w: br.width, h: br.height });
-    setTraces(out);
-  }, []);
-
-  useEffect(() => {
-    const b = board.current;
-    if (!b) return;
-    route();
-    const ro = new ResizeObserver(() => route());
-    ro.observe(b);
-    document.fonts?.ready.then(route);
-    return () => ro.disconnect();
-  }, [route, lang]);
-
-  // Idle data: a random trace fires every so often while the board is on screen.
-  useEffect(() => {
-    const b = board.current;
-    if (!b || prefersReducedMotion()) return;
-    let id: ReturnType<typeof setInterval> | undefined;
-    const fire = () => {
-      const list = sigs.current.filter(Boolean) as SVGPathElement[];
-      if (!list.length) return;
-      const el = list[Math.floor(Math.random() * list.length)];
-      el.classList.remove("is-ping");
-      void el.getBoundingClientRect();
-      el.classList.add("is-ping");
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(set);
     };
-    const io = new IntersectionObserver(([e]) => {
-      clearInterval(id);
-      if (e.isIntersecting) id = setInterval(fire, 700);
-    });
-    io.observe(b);
+    set();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
     return () => {
-      io.disconnect();
-      clearInterval(id);
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
+      ts.forEach(clearTimeout);
     };
   }, []);
 
-  const glow = (e: React.PointerEvent<HTMLDivElement>) => {
-    const b = board.current;
-    if (!b) return;
-    const r = b.getBoundingClientRect();
-    b.style.setProperty("--bx", `${e.clientX - r.left}px`);
-    b.style.setProperty("--by", `${e.clientY - r.top}px`);
+  const close = () => {
+    if (prefersReducedMotion()) return jumpTo("top");
+    if (shut) return;
+    setShut(true);
+    const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
+    later(() => jumpTo("top"), 650);
+    later(() => dispatchEvent(new Event("lid:open")), 1500);
+    later(() => setShut(false), 2600);
   };
-
-  const copyEmail = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    try {
-      await navigator.clipboard.writeText(contact.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${contact.email}`;
-    }
-  };
-
-  // Pins, in order. Index = trace index.
-  let n = -1;
-  // `to` = an in-page section (scrolls with JS); otherwise a normal link.
-  const pin = (body: ReactNode, props: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }, code: string) => {
-    n += 1;
-    const i = n;
-    const { to, ...rest } = props;
-    const shared = {
-      className: `pc__pin${live === i || live === "all" ? " is-live" : ""}`,
-      onPointerEnter: () => setLive(i),
-      onPointerLeave: () => setLive(null),
-      onFocus: () => setLive(i),
-      onBlur: () => setLive(null),
-    };
-    const inner = (
-      <>
-        <span className="pc__pad" data-pad aria-hidden />
-        <small aria-hidden>{code}</small>
-        <span className="pc__txt">{body}</span>
-      </>
-    );
-    return to ? (
-      <Jump key={i} to={to} {...shared}>
-        {inner}
-      </Jump>
-    ) : (
-      <a key={i} {...shared} {...rest}>
-        {inner}
-      </a>
-    );
-  };
-
-  const words = f.big.split(" ");
-  const lastWord = words.pop();
 
   return (
-    <footer className="pc">
-      <div className="pc__top">
-        <div>
-          <p className={`pc__status${now?.open === false ? " is-off" : ""}`}>
-            <i aria-hidden />
-            {now ? (now.open ? f.open : f.closed) : f.open}
-            <span className="tabular">· {now?.time ?? "—"}</span>
-          </p>
-          <h2 className="pc__title">
-            {words.join(" ")} <em>{lastWord}</em>
-          </h2>
-        </div>
-        <p className="pc__lead">{f.lead}</p>
+    <footer className="ft" ref={root}>
+      <div className="ft__hi">
+        <h2>{f.big}</h2>
+        <p>{f.lead}</p>
+        <Btn href={waLink(t.wa)} target="_blank" rel="noopener noreferrer" tone="cyan">
+          {t.nav.cta}
+        </Btn>
       </div>
 
-      <div ref={board} className={`pc__board${live !== null ? " is-hot" : ""}`} onPointerMove={glow}>
-        <svg className="pc__traces" width={size.w} height={size.h} viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} aria-hidden>
-          {traces.map((tr, i) =>
-            tr ? (
-              <g key={i} className={live === i || live === "all" ? "is-live" : ""}>
-                <path className="pc__trace" d={tr.d} />
-                <path
-                  className="pc__sig"
-                  d={tr.d}
-                  pathLength={100}
-                  ref={(el) => void (sigs.current[i] = el)}
-                  onAnimationEnd={(e) => e.currentTarget.classList.remove("is-ping")}
-                />
-                <circle className="pc__via" cx={tr.sx} cy={tr.sy} r={3.2} />
-              </g>
-            ) : null,
-          )}
-        </svg>
-
-        <nav className="pc__col pc__col--a" aria-label={f.nav}>
-          <h3>{f.nav}</h3>
-          {LINKS.map((id, i) => pin(t.nav.sections[id], { to: id }, `N${String(i + 1).padStart(2, "0")}`))}
-        </nav>
-
-        <a
-          ref={chip}
-          className={`pc__chip${live === "all" ? " is-live" : ""}`}
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          onPointerEnter={() => setLive("all")}
-          onPointerLeave={() => setLive(null)}
-        >
-          <span className="pc__die">
-            <Monogram className="monogram pc__mark" />
-            <span className="pc__legs" aria-hidden />
+      <button type="button" className={`lap ft__lap${shut ? " is-shut" : ""}`} onClick={close}>
+        <span className="lap__lid">
+          <span className="ft__screen">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" />
+            </svg>
+            {f.shut}
           </span>
-          <span className="pc__cta">
-            {t.nav.cta}
-            <Arrow />
-          </span>
-          <small>{f.core}</small>
-        </a>
-
-        <div className="pc__col pc__col--b">
-          <h3>{f.contactT}</h3>
-          {pin(
-            <>
-              {f.whatsapp} <b dir="ltr">{contact.phoneDisplay}</b>
-            </>,
-            { href: wa, target: "_blank", rel: "noopener noreferrer" },
-            "C01",
-          )}
-          {pin(
-            <>
-              <b>{contact.email}</b>
-              <span className={`pc__copy${copied ? " is-done" : ""}`} aria-live="polite">
-                {copied ? f.copied : f.copy}
-              </span>
-            </>,
-            { href: `mailto:${contact.email}`, onClick: copyEmail, title: f.copy },
-            "C02",
-          )}
-          {pin(<>{f.cv} ↓</>, { href: contact.cv, download: true }, "C03")}
-          {contact.socials.slice(0, 2).map((s, k) =>
-            pin(
-              <>
-                <svg viewBox="0 0 24 24" aria-hidden className="pc__ico">
-                  {SOCIAL_ICONS[s.name]}
-                </svg>
-                {s.name}
-              </>,
-              { href: s.href, target: "_blank", rel: "noopener noreferrer" },
-              `S0${k + 1}`,
-            ),
-          )}
-        </div>
-      </div>
-
-      <div className="pc__base">
-        <span>
-          © {new Date().getFullYear()} Mostafa Hamdi — {f.rights}
         </span>
-        <ul className="pc__social">
+        <span className="lap__base" aria-hidden />
+      </button>
+
+      <nav className="ft__nav" aria-label={f.nav}>
+        {LINKS.map((id) => (
+          <Jump key={id} to={id} data-t={t.nav.sections[id]}>
+            <span>{t.nav.sections[id]}</span>
+          </Jump>
+        ))}
+      </nav>
+
+      <div className="ft__base">
+        <ul>
           {contact.socials.map((s) => (
             <li key={s.name}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
                 <svg viewBox="0 0 24 24" aria-hidden>
                   {SOCIAL_ICONS[s.name]}
                 </svg>
@@ -299,6 +116,9 @@ export default function Footer() {
           ))}
         </ul>
         <span>{f.made}</span>
+        <span>
+          © {new Date().getFullYear()} {t.hero.name}
+        </span>
       </div>
     </footer>
   );

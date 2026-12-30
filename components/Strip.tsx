@@ -3,17 +3,15 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
 import { clients } from "@/content/clients";
-import { sections } from "@/content/sections";
 import { useSite } from "./site-context";
 
 /**
  * Two ribbons crossing like an X, running in opposite directions:
- * the stack I build with (navy) and the brands that trusted me (white).
+ * the stack I build with (navy) and the brands I have worked with (white).
  * Short on purpose — proof at a glance, then on to the story.
  */
 export default function Strip() {
-  const { lang, t } = useSite();
-  const S = sections[lang].strip;
+  const { t } = useSite();
   const tech = t.marquee;
 
   // Each track holds its content twice so it can loop seamlessly at -50%.
@@ -45,9 +43,9 @@ export default function Strip() {
   );
 
   return (
-    <section className="mq" aria-label={S.label}>
+    <section className="mq" aria-label={t.strip}>
       <p className="mq__label">
-        <b>{S.label}</b>
+        <b>{t.strip}</b>
       </p>
       <div className="mq__x">
         <div className="mq__band mq__band--tech">

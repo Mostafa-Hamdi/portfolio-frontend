@@ -43,14 +43,15 @@ export function buildMetadata(lang: Lang): Metadata {
 export function jsonLd(lang: Lang) {
   return {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    "@type": "Person",
     name: "Mostafa Hamdi",
     description: copy[lang].meta.description,
     url: `${siteUrl}${lang === "ar" ? "/" : "/en"}`,
     image: `${siteUrl}/og-image.png`,
     email: contact.email,
     telephone: "+201207715484",
-    areaServed: ["EG", "SA", "AE", "Worldwide"],
+    jobTitle: "Software Developer, SEO & Marketing",
+    alumniOf: "Tanta University",
     address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" },
     sameAs: contact.socials.map((s) => s.href),
   };

@@ -13,6 +13,7 @@ export interface Client {
 }
 
 export const clients: Client[] = [
+  { id: "repin", name: "Rep iN", logo: "/clients/repin.webp", ratio: 3.32 },
   { id: "ggs", name: "Golden Gates Solutions", logo: "/clients/ggs.webp", ratio: 1.63 },
   { id: "kion", name: "KION Electric", logo: "/clients/kion.webp", ratio: 3.85 },
   { id: "tarik", name: "Tarik Alamal Alalamia", logo: "/clients/tarik.webp", ratio: 1.62 },

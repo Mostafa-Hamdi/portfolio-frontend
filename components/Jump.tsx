@@ -20,8 +20,12 @@ export function jumpTo(id: string, tries = 0) {
   }
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -40, force: true });
-  else el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  // Layout position, not getBoundingClientRect: panels slide in with a transform
+  // while they enter, which would throw the target off.
+  let y = -92; // clear the fixed header
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  if (lenis) lenis.scrollTo(y, { force: true });
+  else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & { to: string };

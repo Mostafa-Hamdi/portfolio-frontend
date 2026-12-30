@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { waLink } from "@/content/copy";
 import { projects } from "@/content/projects";
-import { useSite, prefersReducedMotion } from "./site-context";
+import { useSite } from "./site-context";
 import { Jump } from "./Jump";
 
 /** Brand hexagon. Strokes redraw themselves on hover (pathLength = 1). */
@@ -24,39 +24,29 @@ export function Monogram({ className = "monogram" }: { className?: string }) {
   );
 }
 
-type Key = "work" | "services" | "process" | "contact";
-const KEYS: Key[] = ["work", "services", "process", "contact"];
-const SECTIONS = ["top", "leak", "work", "services", "process", "faq", "contact"] as const;
+type Key = "work" | "about" | "now" | "contact";
+const KEYS: Key[] = ["work", "about", "now", "contact"];
+const SECTIONS = ["top", "work", "about", "now", "contact"] as const;
 type SectionId = (typeof SECTIONS)[number];
-
-const RING = 2 * Math.PI * 15;
 
 export default function Nav() {
   const { t, lang } = useSite();
   const n = t.nav;
   const [compact, setCompact] = useState(false);
-  const [, setHover] = useState(false);
   const [peek, setPeek] = useState<Key | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<SectionId>("top");
-  const ring = useRef<SVGCircleElement>(null);
   const links = useRef<HTMLElement>(null);
   const goo = useRef<HTMLSpanElement>(null);
   const cta = useRef<HTMLAnchorElement>(null);
   const lastX = useRef<number | null>(null);
-  // The header always stays full width; scrolling only deepens its shadow.
-  const expanded = true;
 
-  // Compact island + progress ring
+  // Deeper shadow once the page has scrolled
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const y = window.scrollY;
-      setCompact(y > 20);
-      const max = document.documentElement.scrollHeight - innerHeight;
-      const p = max > 0 ? Math.min(1, y / max) : 0;
-      if (ring.current) ring.current.style.strokeDashoffset = String(RING * (1 - p));
+      setCompact(window.scrollY > 20);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -129,17 +119,15 @@ export default function Nav() {
     setOpen(false);
     setPeek(null);
   };
-  const wa = waLink(t.hero.wa);
+  const wa = waLink(t.wa);
   const live = projects.filter((p) => p.url).length;
-  const fan = ["rewaq", "gbw", "cottonil"].map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
+  const fan = ["repin", "gbw", "rewaq"].map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
 
   return (
     <>
       <header
-        className={`isle${expanded ? " is-wide" : " is-mini"}${compact ? " is-scrolled" : ""}${peek && expanded ? " is-peek" : ""}${open ? " is-menu" : ""}`}
-        onMouseEnter={() => setHover(true)}
+        className={`isle is-wide${compact ? " is-scrolled" : ""}${peek ? " is-peek" : ""}${open ? " is-menu" : ""}`}
         onMouseLeave={() => {
-          setHover(false);
           setPeek(null);
           hideGoo();
         }}
@@ -153,8 +141,8 @@ export default function Nav() {
           }}
         >
           {/* expanded bar */}
-          <div className="isle__full" aria-hidden={!expanded}>
-            <Jump to="top" className="isle__brand" onClick={go} tabIndex={expanded ? 0 : -1}>
+          <div className="isle__full">
+            <Jump to="top" className="isle__brand" onClick={go}>
               <Monogram />
               <span>Mostafa Hamdi</span>
             </Jump>
@@ -167,7 +155,7 @@ export default function Nav() {
                   to={k}
                   className={`isle__link${active === k ? " is-here" : ""}`}
                   aria-label={n[k]}
-                  tabIndex={expanded ? 0 : -1}
+                 
                   onMouseEnter={(e) => {
                     moveGoo(e.currentTarget);
                     setPeek(k);
@@ -187,7 +175,7 @@ export default function Nav() {
             </nav>
 
             <div className="isle__actions">
-              <Link href={n.langHref} className="isle__lang" hrefLang={lang === "ar" ? "en" : "ar"} tabIndex={expanded ? 0 : -1}>
+              <Link href={n.langHref} className="isle__lang" hrefLang={lang === "ar" ? "en" : "ar"}>
                 {n.lang}
               </Link>
               <a
@@ -198,7 +186,7 @@ export default function Nav() {
                 className="isle__cta"
                 onPointerMove={onMagnet}
                 onPointerLeave={offMagnet}
-                tabIndex={expanded ? 0 : -1}
+               
               >
                 <span className="isle__ctaTxt">{n.cta}</span>
                 <span className="isle__ctaIc" aria-hidden>
@@ -212,33 +200,6 @@ export default function Nav() {
                 <span />
               </button>
             </div>
-          </div>
-
-          {/* dynamic island */}
-          <div className="isle__mini" aria-hidden={expanded}>
-            <Jump to="top" className="isle__miniBrand" tabIndex={expanded ? -1 : 0} aria-label="Mostafa Hamdi">
-              <Monogram />
-            </Jump>
-            <button type="button" className="isle__now" tabIndex={expanded ? -1 : 0} onClick={() => setOpen(true)} aria-label={n.menu}>
-              <svg className="isle__ring" viewBox="0 0 36 36" aria-hidden>
-                <circle cx="18" cy="18" r="15" />
-                <circle ref={ring} cx="18" cy="18" r="15" style={{ strokeDasharray: RING, strokeDashoffset: RING }} />
-              </svg>
-              <span className="isle__roll">
-                <span key={active} className="isle__label">
-                  {n.sections[active]}
-                </span>
-              </span>
-              <span className="isle__live">
-                <i />
-                {n.online}
-              </span>
-            </button>
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="isle__dot" tabIndex={expanded ? -1 : 0} aria-label={n.cta}>
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
           </div>
         </div>
 
@@ -254,7 +215,7 @@ export default function Nav() {
                 ))}
               </div>
               <div className="peek__txt">
-                <b className="peek__num">{live}+</b>
+                <b className="peek__num">{live}</b>
                 <span>{n.preview.work}</span>
                 <Jump to="work" onClick={go} className="peek__go">
                   {n.preview.workCta} →
@@ -262,30 +223,30 @@ export default function Nav() {
               </div>
             </section>
 
-            <section className={`peek__pane peek__pane--services${peek === "services" ? " is-on" : ""}`}>
-              <span className="peek__cap">{n.preview.services}</span>
+            <section className={`peek__pane peek__pane--process${peek === "about" ? " is-on" : ""}`}>
+              <span className="peek__cap">{n.preview.about}</span>
+              <ol className="peek__steps">
+                {t.about.steps.map((r, i) => (
+                  <li key={r.y} style={{ "--i": i } as CSSProperties}>
+                    <i>{i + 1}</i>
+                    <b>{r.y}</b>
+                    <small>{r.at}</small>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className={`peek__pane peek__pane--services${peek === "now" ? " is-on" : ""}`}>
+              <span className="peek__cap">{n.preview.now}</span>
               <ul className="peek__chips">
-                {t.services.items.map((s, i) => (
-                  <li key={s.title} style={{ "--i": i } as CSSProperties}>
-                    <Jump to="services" onClick={go}>
-                      {s.title}
+                {t.marquee.slice(0, 9).map((x, i) => (
+                  <li key={x} style={{ "--i": i } as CSSProperties}>
+                    <Jump to="about" onClick={go}>
+                      {x}
                     </Jump>
                   </li>
                 ))}
               </ul>
-            </section>
-
-            <section className={`peek__pane peek__pane--process${peek === "process" ? " is-on" : ""}`}>
-              <span className="peek__cap">{n.preview.process}</span>
-              <ol className="peek__steps">
-                {t.process.steps.map((s, i) => (
-                  <li key={s.title} style={{ "--i": i } as CSSProperties}>
-                    <i>{i + 1}</i>
-                    <b>{s.title}</b>
-                    <small>{s.meta}</small>
-                  </li>
-                ))}
-              </ol>
             </section>
 
             <section className={`peek__pane peek__pane--contact${peek === "contact" ? " is-on" : ""}`}>

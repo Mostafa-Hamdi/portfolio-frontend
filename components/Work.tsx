@@ -1,288 +1,184 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { waLink } from "@/content/copy";
-import { projects, type Platform } from "@/content/projects";
-import { sections } from "@/content/sections";
-import { useSite, observeReveals } from "./site-context";
-import { Arrow } from "./Arrow";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { projects, projectById, type Platform } from "@/content/projects";
+import { useSite } from "./site-context";
+import { Btn } from "./Btn";
 
-const PLAT: Record<Platform, string> = { shopify: "Shopify", salla: "Salla", wordpress: "WordPress", custom: "Next.js" };
-const PLAT_AR: Record<Platform, string> = { shopify: "Shopify", salla: "سلة", wordpress: "WordPress", custom: "برمجة خاصة" };
+type Filter = "all" | Platform;
+const TABS: Filter[] = ["all", "custom", "shopify", "salla", "wordpress"];
+const BEST = ["rewaq", "repin", "fasttracks", "gbw", "sharkup"];
+const FIRST = 6;
 
-type Key = "all" | Platform;
+/** The colour enters a row from the side the cursor came from, and leaves the same way. */
+const flood = (e: PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--fx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--fy", `${e.clientY - r.top}px`);
+};
 
-// Simple line glyphs for each filter (generic shapes, not brand marks).
-const ICONS: Record<Key, ReactNode> = {
-  all: (
-    <>
-      <rect x="4" y="4" width="7" height="7" rx="2" />
-      <rect x="13" y="4" width="7" height="7" rx="2" />
-      <rect x="4" y="13" width="7" height="7" rx="2" />
-      <rect x="13" y="13" width="7" height="7" rx="2" />
-    </>
-  ),
-  shopify: (
-    <>
-      <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" />
-      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
-    </>
-  ),
-  salla: (
-    <>
-      <path d="M3 9h18l-2 10H5z" />
-      <path d="M8 9l3-5M16 9l-3-5M9 13v3M15 13v3M12 13v3" />
-    </>
-  ),
-  wordpress: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M7 9l2.8 8L12 11l2.2 6L17 9" />
-    </>
-  ),
-  custom: <path d="M9 7l-5 5 5 5M15 7l5 5-5 5M13.5 5l-3 14" />,
+/** The screenshot leans a little towards the cursor. */
+const tilt = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== "mouse") return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -7}deg`);
+  e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 9}deg`);
+};
+const untilt = (e: PointerEvent<HTMLElement>) => {
+  e.currentTarget.style.setProperty("--rx", "0deg");
+  e.currentTarget.style.setProperty("--ry", "0deg");
 };
 
 /**
- * CASE FILES.
- * The three featured projects are full-width "files" that stick and stack
- * while scrolling — each new file slides over the previous one, which
- * sinks back. Below them, the full archive as a filterable spotlight grid.
+ * WORK — five favourites as big cards that stack on each other while you
+ * scroll, each with its full, uncropped screenshot. Then every project in a
+ * simple list that unfolds.
  */
 export default function Work() {
-  const { lang, t, segment } = useSite();
-  const C = sections[lang].cases;
-  const featured = useMemo(() => projects.filter((p) => p.featured), []);
-  // The archive lists every project (featured ones included) so each platform shows up in the filter.
-  const rest = projects;
-  const [filter, setFilter] = useState<Key>("all");
+  const { t, lang } = useSite();
+  const w = t.work;
   const deck = useRef<HTMLDivElement>(null);
-  const ind = useRef<HTMLSpanElement>(null);
-  const stack = useRef<HTMLDivElement>(null);
-  const plat = lang === "ar" ? PLAT_AR : PLAT;
+  const [tab, setTab] = useState<Filter>("all");
+  const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const list = projects.filter((p) => tab === "all" || p.platform === tab);
+  const shown = more ? list : list.slice(0, FIRST);
 
-  const shown = useMemo(() => (filter === "all" ? rest : rest.filter((p) => p.platform === filter)), [filter, rest]);
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: rest.length };
-    rest.forEach((p) => (c[p.platform] = (c[p.platform] ?? 0) + 1));
-    return c;
-  }, [rest]);
-
-  useEffect(() => observeReveals(), [filter]);
-
-  // Slide the glowing indicator under the active filter.
-  useLayoutEffect(() => {
-    const place = () => {
-      const btn = deck.current?.querySelector<HTMLElement>(`[data-k="${filter}"]`);
-      const el = ind.current;
-      if (!btn || !el) return;
-      el.style.left = `${btn.offsetLeft}px`;
-      el.style.top = `${btn.offsetTop}px`;
-      el.style.width = `${btn.offsetWidth}px`;
-      el.style.height = `${btn.offsetHeight}px`;
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [filter, lang]);
-
-  // Each file sinks back as the next one covers it.
   useEffect(() => {
-    const root = stack.current;
-    if (!root) return;
-    const cards = Array.from(root.querySelectorAll<HTMLElement>(".cf"));
+    const cards = Array.from(deck.current!.children) as HTMLElement[];
     let raf = 0;
-    const update = () => {
+    // How far the next card has slid over this one (0 → 1): it sinks back a little.
+    const set = () => {
       raf = 0;
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return card.style.setProperty("--c", "0");
-        const a = card.getBoundingClientRect();
-        const b = next.getBoundingClientRect();
-        const c = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
-        card.style.setProperty("--c", c.toFixed(3));
+      const box = cards.map((c) => c.getBoundingClientRect());
+      cards.forEach((c, i) => {
+        const next = box[i + 1];
+        const p = next ? Math.min(1, Math.max(0, 1 - (next.top - box[i].top) / box[i].height)) : 0;
+        c.style.setProperty("--p", p.toFixed(3));
       });
     };
     const on = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(set);
     };
-    update();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
+    set();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
     };
   }, []);
 
-  const tilt = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-  const untilt = (e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty("--tx", "0");
-    e.currentTarget.style.setProperty("--ty", "0");
-  };
-
   return (
-    <section className="work section" id="work" aria-labelledby="work-title">
-      <header className="section__head section__head--split" data-reveal>
-        <div>
-          <p className="kicker">{C.kicker}</p>
-          <h2 id="work-title" className="display">
-            {C.title} <em>{C.titleAccent}</em>
+    <>
+      <section id="work" className="pn pn--navy wo">
+        <div className="wo__head">
+          <h2 className="tt">
+            {w.title} <em>{w.accent}</em>
           </h2>
+          <p>{w.sub}</p>
         </div>
-        <p className="section__sub">{C.sub}</p>
-      </header>
-
-      <div ref={stack} className="cf-stack">
-        {featured.map((p, i) => {
-          const feats = C.features[p.id] ?? [];
-          return (
-            <article key={p.id} className={`cf cf--${p.platform}`} style={{ "--i": i } as CSSProperties}>
-              <div className="cf__info">
-                <div className="cf__meta">
-                  <span className="cf__n tabular">
-                    0{i + 1}
-                    <small>/0{featured.length}</small>
-                  </span>
-                  <span className={`plat plat--${p.platform}`}>{plat[p.platform]}</span>
-                  {p.segments.includes(segment) && <span className="badge">{C.forYou}</span>}
-                </div>
-                <h3 className="cf__name">{p.name[lang]}</h3>
-                <p className="cf__sector">{p.sector[lang]}</p>
-                <p className="cf__summary">{p.summary[lang]}</p>
-                <p className="label">{C.built}</p>
-                <ul className="cf__feats">
-                  {feats.map((f, k) => (
-                    <li key={f} style={{ "--k": k } as CSSProperties}>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <div className="cf__ctas">
-                  {p.url ? (
-                    <a className="btn btn--ink" href={p.url} target="_blank" rel="noopener noreferrer">
-                      {C.visit} ↗
-                    </a>
-                  ) : (
-                    <span className="btn btn--line">{C.private}</span>
-                  )}
-                  <a className="btn btn--line" href={waLink(`${t.builder.waIntro} ${p.name[lang]}`)} target="_blank" rel="noopener noreferrer">
-                    {lang === "ar" ? "أريد مثله" : "I want one like it"}
-                    <Arrow />
-                  </a>
-                </div>
-              </div>
-
-              <a
-                className="cf__shot"
-                href={p.url}
-                target={p.url ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                onPointerMove={tilt}
-                onPointerLeave={untilt}
-                aria-label={`${C.visit}: ${p.name[lang]}`}
-              >
-                <span className="cf__bar" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                  <span dir="ltr">{p.url ? new URL(p.url).host : "private.app"}</span>
-                </span>
-                <span className="cf__img">
-                  <Image src={p.image} alt={p.name[lang]} fill sizes="(max-width: 1100px) 100vw, 720px" quality={80} />
-                </span>
-                <span className="cf__glare" aria-hidden />
-              </a>
-              <span className="cf__shade" aria-hidden />
-            </article>
-          );
-        })}
-      </div>
-
-      {/* archive */}
-      <div className="arc">
-        <div className="arc__head">
-          <h3 className="arc__title">
-            {C.archive} <small className="tabular">{C.count(rest.length)}</small>
-          </h3>
-          <div className="dk" role="tablist" aria-label={C.archive} ref={deck}>
-            <span className="dk__ind" ref={ind} aria-hidden />
-            {(["all", "shopify", "salla", "wordpress", "custom"] as const)
-              .filter((f) => counts[f])
-              .map((f) => {
-                const peek = (f === "all" ? rest : rest.filter((p) => p.platform === f)).slice(0, 3);
-                return (
-                  <button
-                    key={f}
-                    data-k={f}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === f}
-                    className={`dk__btn${filter === f ? " is-on" : ""}`}
-                    onClick={() => setFilter(f)}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden>
-                      {ICONS[f]}
-                    </svg>
-                    <span>{f === "all" ? C.all : plat[f]}</span>
-                    <b className="tabular">{counts[f]}</b>
-                    <span className="dk__peek" aria-hidden>
-                      {peek.map((p, i) => (
-                        <span key={p.id} className="dk__card" style={{ "--k": i - (peek.length - 1) / 2, "--a": Math.abs(i - (peek.length - 1) / 2) } as CSSProperties}>
-                          <Image src={`/wall/${p.id}.webp`} alt="" fill sizes="140px" />
-                        </span>
-                      ))}
+        <div className="st" ref={deck}>
+          {BEST.map((id, i) => {
+            const p = projectById(id)!;
+            return (
+              <article key={id} className="st__slot" style={{ "--i": i } as CSSProperties}>
+                <div className="st__card">
+                  <a className="st__win" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${w.visit}: ${p.name[lang]}`} onPointerMove={tilt} onPointerLeave={untilt}>
+                    <span className="lap__bar" dir="ltr" aria-hidden>
+                      <i />
+                      <i />
+                      <i />
+                      <b>{p.url?.replace(/^https?:\/\/|\/$/g, "")}</b>
                     </span>
-                  </button>
-                );
-              })}
+                    <Image src={p.image} alt={p.name[lang]} width={1900} height={1000} sizes="(max-width: 820px) 88vw, 800px" />
+                  </a>
+                  <div className="st__txt">
+                    <small>{p.sector[lang]}</small>
+                    <h3>{p.name[lang]}</h3>
+                    <p>{p.summary[lang]}</p>
+                    <ul className="st__tech" dir="ltr">
+                      {p.tech?.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                    <Btn href={p.url} target="_blank" rel="noopener noreferrer">
+                      {w.visit}
+                    </Btn>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="pn al" aria-label={w.all}>
+        <div className="al__head">
+          <h2 className="tt">{w.all}</h2>
+          <div className="seg" role="group" aria-label={w.all}>
+            {TABS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={tab === f ? "is-on" : ""}
+                aria-pressed={tab === f}
+                onClick={() => {
+                  setTab(f);
+                  setOpen(null);
+                  setMore(false);
+                }}
+              >
+                {w.filters[f]}
+              </button>
+            ))}
           </div>
         </div>
-
-        <ul key={filter} className="arc__grid">
+        <ul className="al__list" key={tab}>
           {shown.map((p, i) => {
-            const inner = (
-              <>
-                <span className="arc__img">
-                  <Image src={p.image} alt="" fill sizes="(max-width: 800px) 90vw, 420px" quality={70} />
-                </span>
-                <span className="arc__info">
-                  <span className="arc__top">
-                    <b>{p.name[lang]}</b>
-                    <span className="arc__go" aria-hidden>
-                      ↗
-                    </span>
-                  </span>
-                  <span className="arc__sub">
-                    {p.sector[lang]}
-                    <span className={`plat plat--${p.platform}`}>{plat[p.platform]}</span>
-                  </span>
-                </span>
-                {p.segments.includes(segment) && <span className="badge arc__badge">{C.forYou}</span>}
-              </>
-            );
+            const is = open === p.id;
             return (
-              <li key={p.id} style={{ "--i": i } as CSSProperties}>
-                {p.url ? (
-                  <a className="arc__card" href={p.url} target="_blank" rel="noopener noreferrer">
-                    {inner}
-                  </a>
-                ) : (
-                  <div className="arc__card is-private">{inner}</div>
-                )}
+              <li key={p.id} className={`ro${is ? " is-open" : ""}`} style={{ "--i": i % FIRST } as CSSProperties} onPointerEnter={flood} onPointerLeave={flood}>
+                <button type="button" aria-expanded={is} aria-controls={`ro-${p.id}`} onClick={() => setOpen(is ? null : p.id)}>
+                  <i className="tabular">{String(i + 1).padStart(2, "0")}</i>
+                  <span className="ro__shot">
+                    <Image src={p.image} alt="" fill sizes="120px" />
+                  </span>
+                  <b>{p.name[lang]}</b>
+                  <small>{p.sector[lang]}</small>
+                  <span className="ro__a" aria-hidden />
+                </button>
+                <div className="ro__more" id={`ro-${p.id}`} inert={!is}>
+                  <div>
+                    <div className="ro__in">
+                      <span className="ro__big">{is && <Image src={p.image} alt={p.name[lang]} fill sizes="(max-width: 820px) 90vw, 560px" />}</span>
+                      <div>
+                        <span className="chip">{w.filters[p.platform]}</span>
+                        <p>{p.summary[lang]}</p>
+                        {p.url ? (
+                          <Btn href={p.url} target="_blank" rel="noopener noreferrer" tone="cyan">
+                            {w.visit}
+                          </Btn>
+                        ) : (
+                          <small>{w.private}</small>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </li>
             );
           })}
         </ul>
-      </div>
-    </section>
+        {list.length > FIRST && (
+          <button type="button" className="al__more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {more ? w.less : w.more}
+            {!more && <span className="tabular">+{list.length - FIRST}</span>}
+          </button>
+        )}
+      </section>
+    </>
   );
 }

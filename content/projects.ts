@@ -1,7 +1,6 @@
 import type { Lang } from "./copy";
 
 export type Platform = "shopify" | "salla" | "wordpress" | "custom";
-export type SegmentId = "ecommerce" | "business" | "education" | "startup" | "agency";
 
 type L = Record<Lang, string>;
 
@@ -13,14 +12,25 @@ export interface Project {
   platform: Platform;
   image: string;
   url?: string;
-  /** Which audience segments this project is proof for. */
-  segments: SegmentId[];
-  /** Shown as a large card at the top of the work section. */
-  featured?: boolean;
+  /** What it is really built with (checked on the live site / repo). */
+  tech?: string[];
 }
 
 /** Order here = order on the site. */
 export const projects: Project[] = [
+  {
+    id: "repin",
+    name: { ar: "RepiN — نظام المبيعات الميدانية", en: "RepiN — Field Sales Platform" },
+    sector: { ar: "SaaS · مصر والسعودية", en: "SaaS · Egypt & KSA" },
+    summary: {
+      ar: "موقع نظام متابعة المناديب والمبيعات الميدانية: عربي وإنجليزي، صفحة لكل جزء في المنتج ولكل قطاع، ومشاهد متحركة تشرح يوم المندوب من المخزن للتحصيل.",
+      en: "Site for a field-sales platform: Arabic and English, a page for every product part and sector, and animated scenes that follow a rep's day from stock to collection.",
+    },
+    platform: "custom",
+    image: "/work/repin.webp",
+    url: "https://repin-beryl.vercel.app/",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Redux Toolkit", "Zod"],
+  },
   {
     id: "rewaq",
     name: { ar: "رواق — نظام إدارة السناتر", en: "Rewaq — Center Management System" },
@@ -32,22 +42,20 @@ export const projects: Project[] = [
     platform: "custom",
     image: "/work/rewaq.png",
     url: "https://newcenterk.vercel.app/",
-    segments: ["education", "startup"],
-    featured: true,
+    tech: ["Next.js", "React", "Tailwind", "GSAP", "Zod"],
   },
   {
     id: "gbw",
     name: { ar: "GBW Store", en: "GBW Store" },
     sector: { ar: "تجارة إلكترونية · تقنية وأمن", en: "E-commerce · Security tech" },
     summary: {
-      ar: "متجر Shopify مخصص بالكامل: تتبع الطلب، إرفاق صورة واختيار موعد التوصيل، زر شراء ثابت، عدد المشاهدين الآن، وعروض «يُشترى معه» والباقات.",
-      en: "Fully custom Shopify store: order tracking, image attachment and delivery-time selection, sticky add to cart, live viewer counts, pair-with and bundle offers.",
+      ar: "متجر Shopify بمميزات مخصصة: تتبع الطلب، إرفاق صورة واختيار موعد التوصيل، زر شراء ثابت، عدد المشاهدين الآن، وعروض «يُشترى معه» والباقات.",
+      en: "Shopify store with custom features: order tracking, image attachment and delivery-time selection, sticky add to cart, live viewer counts, pair-with and bundle offers.",
     },
     platform: "shopify",
     image: "/work/gbw.webp",
     url: "https://gbwstore.com/",
-    segments: ["ecommerce"],
-    featured: true,
+    tech: ["Shopify", "Liquid", "JavaScript", "GSAP"],
   },
   {
     id: "cottonil",
@@ -60,8 +68,6 @@ export const projects: Project[] = [
     platform: "salla",
     image: "/work/cottonil.webp",
     url: "https://cottonnilksa.com/",
-    segments: ["ecommerce"],
-    featured: true,
   },
   {
     id: "sharkup",
@@ -74,7 +80,7 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/sharkup.webp",
     url: "https://sharkup.net/",
-    segments: ["agency"],
+    tech: ["WordPress", "Elementor", "PHP", "GSAP"],
   },
   {
     id: "fasttracks",
@@ -87,7 +93,7 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/fasttracks.webp",
     url: "https://last.fasttracks.online/",
-    segments: ["business"],
+    tech: ["WordPress", "Elementor", "PHP", "JavaScript"],
   },
   {
     id: "tarik",
@@ -100,7 +106,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/tarik.webp",
     url: "https://tarikalamalalalmia.com/",
-    segments: ["business"],
   },
   {
     id: "ggs",
@@ -112,7 +117,6 @@ export const projects: Project[] = [
     },
     platform: "wordpress",
     image: "/work/ggs.webp",
-    segments: ["business"],
   },
   {
     id: "aura",
@@ -125,7 +129,6 @@ export const projects: Project[] = [
     platform: "custom",
     image: "/work/aura.png",
     url: "https://auracrm-pi.vercel.app",
-    segments: ["startup"],
   },
   {
     id: "metaspace",
@@ -138,7 +141,6 @@ export const projects: Project[] = [
     platform: "custom",
     image: "/work/metaspace.webp",
     url: "https://4metaspace.com/",
-    segments: ["startup", "ecommerce"],
   },
   {
     id: "asia",
@@ -151,7 +153,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/asia.webp",
     url: "https://asiaegy.com/",
-    segments: ["ecommerce"],
   },
   {
     id: "chemistry",
@@ -164,7 +165,6 @@ export const projects: Project[] = [
     platform: "custom",
     image: "/work/chemistry.webp",
     url: "https://teacher2-eight.vercel.app/",
-    segments: ["education"],
   },
   {
     id: "math",
@@ -177,7 +177,6 @@ export const projects: Project[] = [
     platform: "custom",
     image: "/work/math.webp",
     url: "https://teacher-eight-dun.vercel.app/",
-    segments: ["education"],
   },
   {
     id: "lenix",
@@ -190,7 +189,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/lenix.png",
     url: "https://lenixmedia.co.uk/",
-    segments: ["agency"],
   },
   {
     id: "kion",
@@ -203,7 +201,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/kion.png",
     url: "https://kionelectric.com",
-    segments: ["ecommerce"],
   },
   {
     id: "babel",
@@ -216,7 +213,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/babel.png",
     url: "https://babel-agency.com",
-    segments: ["agency"],
   },
   {
     id: "almatbakh",
@@ -229,7 +225,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/almatbakh.png",
     url: "https://al-matbakh.com/",
-    segments: ["business"],
   },
   {
     id: "info",
@@ -242,7 +237,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/info.png",
     url: "https://info-magazine.com/",
-    segments: ["business"],
   },
   {
     id: "ruqyah",
@@ -255,7 +249,6 @@ export const projects: Project[] = [
     platform: "wordpress",
     image: "/work/ruqyah.png",
     url: "https://al-ruqyah.com/",
-    segments: ["education"],
   },
 ];
 

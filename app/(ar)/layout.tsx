@@ -1,4 +1,5 @@
 import "../globals.css";
+import "../me.css";
 import { fontVars } from "../fonts";
 import { buildMetadata, jsonLd } from "../seo";
 export { viewport } from "../seo";

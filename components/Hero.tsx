@@ -1,187 +1,196 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type CSSProperties } from "react";
-import { hero, platformName } from "@/content/hero";
-import { projects } from "@/content/projects";
-import { waLink } from "@/content/copy";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { contact } from "@/content/copy";
+import { projectById } from "@/content/projects";
 import { useSite, prefersReducedMotion } from "./site-context";
-import { Arrow } from "./Arrow";
+import { Btn, magnet } from "./Btn";
 import { Jump } from "./Jump";
-
-const COLS = 6;
-// Column speeds in px/s; the sign alternates the direction.
-const SPEED = [26, -34, 22, -30, 28, -24];
+import { Arrow } from "./Arrow";
+import { SOCIAL_ICONS } from "./Footer";
 
 /**
- * HERO — "The Wall". Every real project hangs on a tilted 3D wall behind the
- * message; columns drift in opposite directions, speed up while you scroll,
- * the whole wall leans toward the cursor, and any project lifts off the wall
- * on hover. The wall flattens and drifts away as you scroll into the page.
+ * HERO — the name, me, and a laptop that opens on the real work. Every skill pill
+ * around it puts the project built with that skill on the screen. The laptop
+ * turns gently towards the cursor and grows as you scroll away.
  */
 export default function Hero() {
-  const { lang, t } = useSite();
-  const H = hero[lang];
+  const { t, lang } = useSite();
+  const h = t.hero;
+  const [on, setOn] = useState(0);
+  const [touched, setTouched] = useState(false);
+  // The footer closes its laptop and sends you here: this one opens again.
+  const [opens, setOpens] = useState(0);
+  useEffect(() => {
+    const again = () => setOpens((n) => n + 1);
+    addEventListener("lid:open", again);
+    return () => removeEventListener("lid:open", again);
+  }, []);
   const sec = useRef<HTMLElement>(null);
-  const tracks = useRef<(HTMLDivElement | null)[]>([]);
+  const cur = projectById(h.skills[on].p)!;
 
-  // Spread the projects across the columns so neighbouring columns never share a
-  // project (each project appears twice on the wall, in columns 2 apart), then
-  // each column's set is doubled in the markup so it can loop seamlessly.
-  const cols = Array.from({ length: COLS }, (_, c) => {
-    const own = projects.filter((_, i) => i % COLS === c);
-    const extra = projects.filter((_, i) => i % COLS === (c + 2) % COLS).reverse();
-    return [...own, ...extra];
-  });
-  const latest = projects.find((p) => p.featured && p.url) ?? projects[0];
+  // The screen changes by itself until the visitor picks something.
+  useEffect(() => {
+    if (touched || prefersReducedMotion()) return;
+    const id = setInterval(() => setOn((i) => (i + 1) % h.skills.length), 3400);
+    return () => clearInterval(id);
+  }, [touched, h.skills.length]);
 
   useEffect(() => {
-    const el = sec.current;
-    if (!el) return;
-    const reduce = prefersReducedMotion();
-    const off = SPEED.map(() => 0);
-    let last = performance.now();
-    let lastY = window.scrollY;
-    let boost = 0;
-    let mx = 0;
-    let my = 0;
-    let tx = 0;
-    let ty = 0;
+    const el = sec.current!;
+    if (prefersReducedMotion()) return;
     let raf = 0;
-    let running = false;
-
+    const goal = { x: 0, y: 0, s: 0 };
+    const now = { x: 0, y: 0, s: 0 };
+    const step = () => {
+      raf = 0;
+      let busy = false;
+      for (const k of ["x", "y", "s"] as const) {
+        now[k] += (goal[k] - now[k]) * 0.1;
+        if (Math.abs(goal[k] - now[k]) > 0.0008) busy = true;
+        el.style.setProperty(`--${k}`, now[k].toFixed(4));
+      }
+      if (busy) kick();
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
     const move = (e: PointerEvent) => {
-      tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (e.pointerType !== "mouse") return;
+      goal.x = e.clientX / innerWidth - 0.5;
+      goal.y = e.clientY / innerHeight - 0.5;
+      kick();
     };
-    window.addEventListener("pointermove", move, { passive: true });
-
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const y = window.scrollY;
-      boost += (Math.min(12, Math.abs(y - lastY) * 0.35) - boost) * 0.08;
-      lastY = y;
-      if (!reduce) {
-        tracks.current.forEach((tr, i) => {
-          if (!tr) return;
-          const half = tr.offsetHeight / 2;
-          if (!half) return;
-          off[i] = (off[i] + SPEED[i] * (1 + boost) * dt) % half;
-          const v = off[i] > 0 ? off[i] - half : off[i];
-          tr.style.transform = `translate3d(0, ${v.toFixed(1)}px, 0)`;
-        });
-      }
-      mx += (tx - mx) * 0.05;
-      my += (ty - my) * 0.05;
-      const p = Math.min(1, Math.max(0, y / (window.innerHeight * 0.9)));
-      el.style.setProperty("--mx", mx.toFixed(3));
-      el.style.setProperty("--my", my.toFixed(3));
-      el.style.setProperty("--p", p.toFixed(3));
+    const scroll = () => {
+      goal.s = Math.min(1, scrollY / innerHeight);
+      kick();
     };
-
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !running) {
-        running = true;
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
-      } else if (!e.isIntersecting && running) {
-        running = false;
-        cancelAnimationFrame(raf);
-      }
-    });
-    io.observe(el);
+    el.addEventListener("pointermove", move);
+    addEventListener("scroll", scroll, { passive: true });
     return () => {
-      io.disconnect();
       cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", move);
+      el.removeEventListener("pointermove", move);
+      removeEventListener("scroll", scroll);
     };
   }, []);
 
   return (
-    <section ref={sec} id="top" className="wl" aria-labelledby="wl-title">
-      <div className="wl__wall" aria-hidden>
-        <div className="wl__plane">
-          {cols.map((set, c) => (
-            <div key={c} className="wl__col" style={{ "--c": c } as CSSProperties}>
-              <div className="wl__track" ref={(n) => void (tracks.current[c] = n)}>
-                {[0, 1].map((copy) =>
-                  set.map((p, k) => {
-                    const Tag = p.url ? "a" : "div";
-                    return (
-                      <Tag
-                        key={`${copy}-${k}-${p.id}`}
-                        className="wl__tile"
-                        {...(p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer", tabIndex: -1 } : {})}
-                      >
-                        <span className="wl__img">
-                          <Image
-                            src={`/wall/${p.id}.webp`}
-                            alt=""
-                            fill
-                            sizes="(max-width: 800px) 40vw, 300px"
-                            quality={70}
-                            // eager: lazy images inside the 3D-tilted, moving wall popped in late on first visit
-                            loading="eager"
-                            fetchPriority={copy === 0 && k < 2 ? "high" : "low"}
-                          />
-                        </span>
-                        <span className="wl__cap">
-                          <b>{p.name[lang]}</b>
-                          <small className={`plat plat--${p.platform}`}>{platformName[p.platform][lang]}</small>
-                        </span>
-                      </Tag>
-                    );
-                  }),
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="wl__veil" aria-hidden />
-
-      <div className="wl__content">
-        {latest.url && (
-          <a className="wl__latest" href={latest.url} target="_blank" rel="noopener noreferrer">
-            <i aria-hidden />
-            {H.latest}: <b>{latest.name[lang]}</b>
-            <span className={`plat plat--${latest.platform}`}>{platformName[latest.platform][lang]}</span>
-          </a>
-        )}
-        <h1 id="wl-title" className="wl__title">
-          <span className="wl__line">
-            <span>{H.line1}</span>
-          </span>
-          <span className="wl__line">
-            <span>
-              {H.line2a} <em>{H.line2b}</em>
-            </span>
+    <section id="top" className="pn he" ref={sec}>
+      <div className="he__head">
+        <h1>
+          <span>
+            <i>{h.im}</i>
+          </span>{" "}
+          <span>
+            <i className="he__name">{h.name}</i>
           </span>
         </h1>
-        <p className="wl__sub">{H.sub}</p>
-        <div className="wl__ctas">
-          <a className="btn btn--accent btn--lg" href={waLink(t.hero.wa)} target="_blank" rel="noopener noreferrer">
-            {H.cta}
-            <Arrow />
-          </a>
-          <Jump className="btn btn--line btn--lg" to="work">
-            {H.work}
-          </Jump>
-        </div>
-        <ul className="wl__proof">
-          {H.proof.map((x) => (
-            <li key={x.l}>
-              <b className="tabular">{x.n}</b>
-              <span>{x.l}</span>
+        <p>{h.role}</p>
+      </div>
+
+      <Jump to="contact" className="he__badge" aria-label={h.talk} {...magnet}>
+        <svg viewBox="0 0 120 120" aria-hidden>
+          <defs>
+            <path id="he-c" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0" />
+          </defs>
+          <text>
+            <textPath href="#he-c" startOffset="50%" textAnchor="middle" textLength="262" lengthAdjust={lang === "ar" ? "spacingAndGlyphs" : "spacing"}>
+              {h.badge}
+            </textPath>
+          </text>
+        </svg>
+        <Arrow />
+      </Jump>
+
+      <div className="he__a">
+        <dl>
+          {h.does.map((d) => (
+            <div key={d.t}>
+              <dt>{d.t}</dt>
+              <dd>{d.d}</dd>
+            </div>
+          ))}
+        </dl>
+        <b>{h.follow}</b>
+        <ul>
+          {contact.socials.map((s) => (
+            <li key={s.name}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} {...magnet}>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  {SOCIAL_ICONS[s.name]}
+                </svg>
+              </a>
             </li>
           ))}
         </ul>
       </div>
-      <p className="wl__hint" aria-hidden>
-        {H.hint}
-      </p>
+
+      <div className="he__stage">
+        <svg className="he__hex" viewBox="0 0 520 580" aria-hidden>
+          <path d="M260 24 484 153a28 28 0 0 1 14 24v226a28 28 0 0 1-14 24L274 548a28 28 0 0 1-28 0L36 427a28 28 0 0 1-14-24V177a28 28 0 0 1 14-24L246 32a28 28 0 0 1 28 0z" />
+        </svg>
+        <Image className="he__me" src="/me/mostafa-hamdi-3.webp" alt={h.name} width={1122} height={1350} priority sizes="(max-width: 820px) 70vw, 36vw" />
+        <div className="lap">
+          <a key={opens} className="lap__lid" href={cur.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.work.visit}: ${cur.name[lang]}`}>
+            <span className="lap__bar" dir="ltr">
+              <i />
+              <i />
+              <i />
+              <b key={cur.id}>{cur.url?.replace(/^https?:\/\/|\/$/g, "")}</b>
+            </span>
+            <span className="lap__view">
+              {h.skills.map((s, i) => (
+                <Image
+                  key={s.p}
+                  src={projectById(s.p)!.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 820px) 92vw, 52vw"
+                  loading="eager"
+                  className={i === on ? "is-on" : ""}
+                />
+              ))}
+              <span className="lap__shine" />
+            </span>
+          </a>
+          <span className="lap__base" aria-hidden />
+        </div>
+        <div className="he__cta">
+          <Btn to="work" tone="cyan">
+            {h.work}
+          </Btn>
+          <Btn to="contact" tone="white" arrow={false}>
+            {h.talk}
+          </Btn>
+        </div>
+      </div>
+
+      <div className="he__b">
+        <p>{h.skillsT}</p>
+        <div role="group" aria-label={h.skillsT}>
+          {h.skills.map((s, i) => (
+            <button
+              key={s.p}
+              type="button"
+              aria-pressed={on === i}
+              className={`chip${on === i ? " is-on" : ""}`}
+              style={{ "--i": i } as CSSProperties}
+              onClick={() => {
+                setTouched(true);
+                setOn(i);
+              }}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                setTouched(true);
+                setOn(i);
+              }}
+            >
+              {s.n}
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

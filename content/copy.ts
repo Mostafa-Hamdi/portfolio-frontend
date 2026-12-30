@@ -1,11 +1,10 @@
-import type { SegmentId, Platform } from "./projects";
+import type { Platform } from "./projects";
 
 export type Lang = "ar" | "en";
 
 export const contact = {
   whatsapp: "201207715484",
   phoneDisplay: "+20 120 771 5484",
-  phoneHref: "tel:+201207715484",
   email: "info@mostafahamdi.com",
   cv: "/Mostafa-Hamdi-CV.pdf",
   formEndpoint:
@@ -18,741 +17,341 @@ export const contact = {
   ],
 };
 
-export const waLink = (text: string) =>
-  `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
+export const waLink = (text: string) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
-export interface Segment {
-  id: SegmentId;
-  tab: string;
-  who: string;
-  problems: string[];
-  solutions: string[];
-  message: string;
-  proof: string[];
-  cta: string;
+export interface Copy {
+  meta: { title: string; description: string };
   wa: string;
+  nav: {
+    work: string;
+    about: string;
+    now: string;
+    contact: string;
+    cta: string;
+    lang: string;
+    langHref: string;
+    menu: string;
+    close: string;
+    sections: Record<"top" | "work" | "about" | "now" | "contact", string>;
+    preview: { work: string; workCta: string; about: string; now: string; contactTitle: string; contactSub: string; contactMsg: string; contactCta: string };
+  };
+  hero: {
+    im: string;
+    name: string;
+    role: string;
+    follow: string;
+    /** The three things I do, with one line each. */
+    does: { t: string; d: string }[];
+    work: string;
+    talk: string;
+    badge: string;
+    /** Pills around the laptop. Each one puts a project on its screen. */
+    skillsT: string;
+    skills: { n: string; p: string }[];
+  };
+  strip: string;
+  marquee: string[];
+  work: {
+    title: string;
+    accent: string;
+    sub: string;
+    all: string;
+    filters: Record<"all" | Platform, string>;
+    visit: string;
+    private: string;
+    more: string;
+    less: string;
+  };
+  about: {
+    title: string;
+    accent: string;
+    text: string;
+    cv: string;
+    drag: string;
+    stickers: string[];
+    steps: { y: string; t: string; at: string }[];
+  };
+  now: {
+    title: string;
+    cairo: string;
+    day: string;
+    night: string;
+    learnT: string;
+    learn: string[];
+    teachT: string;
+    teach: string;
+  };
+  talk: {
+    title: string;
+    sub: string;
+    name: string;
+    namePh: string;
+    phone: string;
+    phonePh: string;
+    email: string;
+    emailPh: string;
+    msg: string;
+    msgPh: string;
+    send: string;
+    sending: string;
+    sentT: string;
+    sentS: string;
+    again: string;
+    error: string;
+    errs: { name: string; phone: string; email: string };
+  };
+  footer: Record<
+    "big" | "lead" | "shut" | "made" | "lift" | "floor" | "ground" | "going" | "chat" | "cv" | "whatsapp" | "rights" | "nav",
+    string
+  >;
 }
 
-const ar = {
+const ar: Copy = {
   meta: {
-    title: "مصطفى حمدي | متاجر ومواقع وأنظمة مبرمجة خصيصًا تبيع",
-    description:
-      "أصمّم وأبرمج متاجر Shopify وسلة وWooCommerce ومواقع شركات وأنظمة مخصصة بـ Next.js لعملاء في مصر والسعودية. كود مكتوب يدويًا، مبني ليحوّل الزائر لعميل.",
+    title: "مصطفى حمدي | سوفت وير وسيو وماركتنج",
+    description: "أنا مصطفى حمدي، ببني مواقع ومتاجر وأنظمة بـ Next.js وWordPress وShopify، وبشتغل سيو وماركتنج. هنا شغلي وحكايتي وإزاي توصلني.",
   },
+  wa: "أهلًا مصطفى، شفت البورتفوليو بتاعك وحبيت أكلمك.",
   nav: {
-    work: "الأعمال",
-    services: "الخدمات",
-    process: "طريقة الشغل",
-    contact: "تواصل",
-    cta: "ابدأ مشروعك",
+    work: "شغلي",
+    about: "مين أنا",
+    now: "دلوقتي",
+    contact: "كلّمني",
+    cta: "قولّي أهلًا",
     lang: "EN",
     langHref: "/en",
     menu: "القائمة",
     close: "إغلاق",
-    sections: { top: "البداية", leak: "لماذا لا يبيع؟", faq: "أسئلة شائعة", work: "الأعمال", services: "الخدمات", process: "طريقة الشغل", contact: "تواصل" },
-    online: "متاح الآن",
+    sections: { top: "الرئيسية", work: "شغلي", about: "مين أنا", now: "دلوقتي", contact: "كلّمني" },
     preview: {
-      work: "مشروع على الإنترنت الآن",
-      workCta: "افتح الأرشيف",
-      services: "كل ما تحتاجه لتبيع أونلاين",
-      process: "من أول رسالة حتى الإطلاق",
+      work: "مشروع اشتغلت عليه",
+      workCta: "شوف الشغل",
+      about: "من تجارة طنطا لحد النهارده",
+      now: "اللي بشتغل بيه كل يوم",
       contactTitle: "مصطفى حمدي",
-      contactSub: "يرد عادةً خلال ساعات",
-      contactMsg: "أهلًا! احكيلي عن مشروعك 👋",
-      contactCta: "ابدأ المحادثة على واتساب",
+      contactSub: "القاهرة، مصر",
+      contactMsg: "أهلًا! إيه الأخبار؟ 👋",
+      contactCta: "كلّمني على واتساب",
     },
   },
   hero: {
-    eyebrow: "مصطفى حمدي — متاجر ومواقع وأنظمة مبرمجة خصيصًا",
-    line1: "مواقع تبيع.",
-    line2: "لا مواقع تُعرض.",
-    sub: "أصمّم وأبرمج متاجر Shopify وسلة وWooCommerce، ومواقع شركات، وأنظمة مخصصة — كود مكتوب يدويًا حول عميلك وطريقة بيعك، لا قالبًا معدّلًا.",
-    ctaPrimary: "احجز مكالمة 15 دقيقة",
-    ctaSecondary: "شاهد الأعمال",
-    wa: "أهلًا مصطفى، شفت موقعك وعايز أحجز مكالمة 15 دقيقة نتكلم عن مشروعي.",
-    scrollHint: "مرّر لأسفل — وشاهد موقعًا يُبنى أمامك",
-    stages: [
-      { k: "الفكرة", t: "كل مشروع يبدأ رسمة على ورق." },
-      { k: "الكود", t: "أحوّلها لكود نظيف، مكتوب يدويًا." },
-      { k: "التصميم", t: "ثم تصميم يشبه علامتك وحدها." },
-      { k: "المبيعات", t: "وبعدها يبدأ المهم: الطلبات." },
+    im: "أنا",
+    name: "مصطفى حمدي",
+    role: "ببني مواقع ومتاجر وأنظمة، وبوصّلها للناس",
+    follow: "تابعني",
+    does: [
+      { t: "سوفت وير", d: "ببني الموقع أو المتجر أو النظام" },
+      { t: "سيو", d: "بخلّيه يظهر في جوجل" },
+      { t: "ماركتنج", d: "وبجيب له الناس بالإعلانات" },
     ],
-    toasts: [
-      { icon: "cart", title: "طلب جديد", body: "ساعة كلاسيك · 1,250 ج.م", meta: "الآن" },
-      { icon: "chat", title: "واتساب", body: "«متاح مقاس 42؟»", meta: "منذ دقيقة" },
-      { icon: "star", title: "تقييم جديد", body: "★★★★★ «التوصيل كان سريع»", meta: "منذ 3 د" },
-      { icon: "box", title: "تم الشحن", body: "طلب #1042 في الطريق", meta: "منذ 5 د" },
+    work: "شوف شغلي",
+    talk: "كلّمني",
+    badge: "كلّمني ✦ قولّي أهلًا ✦ ",
+    skillsT: "دوس على أي واحدة وبص على الشاشة",
+    skills: [
+      { n: "Next.js", p: "repin" },
+      { n: "Shopify", p: "gbw" },
+      { n: "سلة", p: "cottonil" },
+      { n: "أنظمة", p: "rewaq" },
+      { n: "WordPress", p: "sharkup" },
+      { n: "متاجر", p: "asia" },
     ],
-    revenue: "مبيعات اليوم",
-    currency: "ج.م",
-    local: "القاهرة",
-    available: "متاح لمشاريع جديدة",
   },
-  segments: {
-    kicker: "قبل أي شيء",
-    title: "قُل لي من أنت،",
-    titleAccent: "أقُل لك كيف سنكسب.",
-    sub: "كل جمهور له مشكلة مختلفة. اختر ما يشبهك — والصفحة ستعيد ترتيب نفسها لك.",
-    problemLabel: "المشكلة الآن",
-    solutionLabel: "ما سنبنيه",
-    proofLabel: "شغل حقيقي لنفس الفئة",
-    items: [
-      {
-        id: "ecommerce",
-        tab: "صاحب متجر",
-        who: "متاجر Shopify وسلة وWooCommerce في مصر والسعودية",
-        problems: [
-          "الزيارات موجودة، والطلبات قليلة.",
-          "متجرك يشبه مئات المتاجر على نفس القالب.",
-          "كل ميزة جديدة = تطبيق جديد واشتراك جديد وبطء أكثر.",
-        ],
-        solutions: [
-          "ثيم مخصص مبني حول منتجك وعميلك",
-          "أدوات تحويل: زر شراء ثابت، باقات، «يُشترى معه»، تتبع الطلب",
-          "سرعة عالية بدون أكوام تطبيقات",
-        ],
-        message: "زوّارك وصلوا بالفعل. دعنا نجعل متجرك يُغلق البيعة.",
-        proof: ["gbw", "cottonil", "asia"],
-        cta: "أريد مبيعات أكثر من نفس الزيارات",
-        wa: "أهلًا مصطفى، عندي متجر وعايز أزوّد المبيعات من نفس الزيارات. ممكن نتكلم؟",
-      },
-      {
-        id: "business",
-        tab: "شركة خدمات",
-        who: "شركات الخدمات والاستشارات والسفر والتوريد",
-        problems: [
-          "الموقع يعرض معلومات، لكنه لا يجلب عملاء.",
-          "النسخة الإنجليزية ناقصة أو مترجمة آليًا.",
-          "الزائر يغادر قبل أن يتواصل.",
-        ],
-        solutions: [
-          "موقع ثنائي اللغة يشرح قيمتك من أول شاشة",
-          "مسارات تواصل واضحة: واتساب، نموذج، اتصال مباشر",
-          "سيو تقني وسرعة تظهرك عندما يبحثون عنك",
-        ],
-        message: "موقعك هو أول اجتماع مع عميلك. لنجعله يكسب الاجتماع.",
-        proof: ["tarik", "fasttracks", "ggs"],
-        cta: "أريد موقعًا يجلب طلبات",
-        wa: "أهلًا مصطفى، عندي شركة خدمات وعايز موقع يجيب عملاء مش بس يعرض معلومات.",
-      },
-      {
-        id: "education",
-        tab: "مدرّس أو سنتر",
-        who: "المدرسون والسناتر والمنصات التعليمية",
-        problems: [
-          "الحضور في كشكول، والمدفوعات في الذاكرة.",
-          "أولياء الأمور يسألون على واتساب طوال اليوم.",
-          "المجموعات والحجوزات تتلخبط كل ترم.",
-        ],
-        solutions: [
-          "حضور بالـ QR في ثوانٍ",
-          "مدفوعات وإيصالات ومتابعة متأخرات",
-          "دخول منفصل للطالب وولي الأمر والموظف",
-          "موقع شخصي بحجز المجموعات والكورسات",
-        ],
-        message: "ركّز أنت في الشرح. النظام يتابع الباقي.",
-        proof: ["rewaq", "chemistry", "math"],
-        cta: "أريد نظامًا لسنتري",
-        wa: "أهلًا مصطفى، أنا مدرّس / عندي سنتر وعايز نظام للحضور والمدفوعات أو موقع شخصي.",
-      },
-      {
-        id: "startup",
-        tab: "صاحب فكرة منتج",
-        who: "رواد أعمال وشركات ناشئة تحتاج نظامًا مخصصًا",
-        problems: [
-          "البرامج الجاهزة لا تمشي مع طريقة شغلك.",
-          "اشتراكات بعدد المستخدمين تكبر كل شهر.",
-          "عروض الشركات الكبيرة أكبر من ميزانية البداية.",
-        ],
-        solutions: [
-          "نسخة أولى (MVP) على Next.js جاهزة للتوسع",
-          "لوحات تحكم وصلاحيات وتقارير على مقاس شغلك",
-          "ربط مع بوابات الدفع وأي API",
-        ],
-        message: "فكرتك ليست قالبًا. ولا يصح أن تُبنى على قالب.",
-        proof: ["aura", "metaspace", "rewaq"],
-        cta: "أريد بناء النسخة الأولى",
-        wa: "أهلًا مصطفى، عندي فكرة منتج / سيستم وعايز أبني أول نسخة منه.",
-      },
-      {
-        id: "agency",
-        tab: "وكالة تسويق",
-        who: "وكالات التسويق والتصميم التي تحتاج شريك تطوير",
-        problems: [
-          "تُغلقون العميل، ثم يتأخر التسليم.",
-          "مطوّرون مستقلون يختفون في منتصف المشروع.",
-          "التصميم الجميل يُنفَّذ بجودة أقل منه.",
-        ],
-        solutions: [
-          "شريك تطوير White-label باسم وكالتك",
-          "تنفيذ مطابق للتصميم بالبكسل",
-          "تواصل مباشر ومواعيد تسليم مكتوبة",
-        ],
-        message: "أنتم تبيعون وتبدعون. وأنا أسلّم — باسمكم.",
-        proof: ["sharkup", "lenix", "babel"],
-        cta: "أريد شريك تطوير لوكالتي",
-        wa: "أهلًا مصطفى، عندنا وكالة وبندوّر على شريك تطوير White-label.",
-      },
-    ] as Segment[],
-  },
-  marquee: ["Shopify", "سلة", "WooCommerce", "WordPress", "Next.js", "React", "Elementor", "Liquid", "Twig", "Tailwind", "SEO تقني", "لوحات تحكم"],
+  strip: "ناس اشتغلت معاهم",
+  marquee: ["Next.js", "React", "WordPress", "Shopify", "سلة", "WooCommerce", "TypeScript", "GSAP", "Liquid", "Node.js", "Strapi", "n8n"],
   work: {
-    kicker: "الأرشيف",
-    title: "شغل حقيقي،",
-    titleAccent: "على الإنترنت الآن.",
-    sub: "متاجر وأنظمة ومواقع لعملاء في مصر والسعودية وبريطانيا. افتح أيًّا منها وجرّبه بنفسك.",
-    filters: { all: "الكل", shopify: "Shopify", salla: "سلة", wordpress: "WordPress", custom: "برمجة مخصصة" } as Record<"all" | Platform, string>,
-    forYou: "مناسب لك",
+    title: "حاجات",
+    accent: "بنيتها بإيدي",
+    sub: "دول أقرب خمسة لقلبي.",
+    all: "كل الشغل",
+    filters: { all: "الكل", shopify: "Shopify", salla: "سلة", wordpress: "WordPress", custom: "Next.js" },
     visit: "افتح الموقع",
-    private: "نسخة خاصة",
-    open: "افتح",
-    indexTitle: "الفهرس الكامل",
-    empty: "لا مشاريع بهذا الفلتر بعد.",
-    dragHint: "اسحب النوافذ كما تشاء — واضغط أي نافذة لفتح المشروع",
-    tidy: "رتّب النوافذ",
-    scatter: "بعثرها",
-    close: "إغلاق",
-    platform: "المنصة",
-    sector: "المجال",
+    private: "مش منشور",
+    more: "وريني الباقي",
+    less: "كفاية كده",
   },
-  compare: {
-    kicker: "الفرق في التفاصيل",
-    title: "نفس المنتج.",
-    titleAccent: "نتيجة مختلفة.",
-    sub: "اسحب الخط. يسارًا قالب جاهز كما هو، ويمينًا صفحة مبنية لتبيع.",
-    template: "قالب جاهز",
-    custom: "مبني ليبيع",
-    drag: "اسحب",
-    notes: [
-      "زر شراء يبقى أمام العميل أثناء التمرير",
-      "«يشاهده الآن» يخلق إحساس الطلب",
-      "باقات و«يُشترى معه» ترفع قيمة الطلب",
-      "اختيار موعد التوصيل يزيل آخر تردد",
-    ],
-    product: "ساعة كلاسيك جلد",
-    price: "1,250 ج.م",
-    viewers: "14 يشاهدونه الآن",
-    bundle: "اشترِها مع الحزام: وفّر 15%",
-    delivery: "التوصيل: غدًا 2–6 م",
-    add: "أضف إلى السلة",
-  },
-  services: {
-    kicker: "الخدمات",
-    title: "ابحث عمّا",
-    titleAccent: "تحتاجه.",
-    searchPh: "ابحث عن خدمة…",
-    suggestions: ["متجر", "واتساب", "سرعة", "نظام", "دومين"],
-    none: "لا توجد نتيجة — اكتب لي ما تحتاجه على واتساب.",
-    keys: "↑ ↓ للتنقل · ↵ للطلب",
-    ask: "اطلب هذه الخدمة",
-    askWa: "أهلًا مصطفى، مهتم بخدمة:",
-    results: "نتيجة",
-    items: [
-      {
-        title: "متاجر Shopify وسلة",
-        tag: "تجارة إلكترونية",
-        desc: "ثيمات مخصصة بالكامل بـ Liquid وTwig، ومزايا تحويل تُبنى داخل الثيم بدل تطبيقات مدفوعة.",
-        bullets: ["ثيم مخصص Online Store 2.0", "زر شراء ثابت وشراء فوري", "باقات و«يُشترى معه»", "تتبع الطلب وتخصيص المنتج"],
-      },
-      {
-        title: "متاجر WooCommerce ومواقع WordPress",
-        tag: "مواقع ومتاجر",
-        desc: "ثيمات مبرمجة من الصفر، ثنائية اللغة، بلوحة تحكم يفهمها فريقك.",
-        bullets: ["ثيم مخصص بلا Page builders ثقيلة", "عربي وإنجليزي من الأساس", "إضافات ومنطق دفع مخصص", "سرعة وسيو تقني"],
-      },
-      {
-        title: "أنظمة وتطبيقات ويب",
-        tag: "Next.js · React",
-        desc: "لوحات تحكم وCRM ومنصات تعليمية ومنصات عمولة — مبنية على مقاس طريقة شغلك.",
-        bullets: ["MVP جاهز للتوسع", "صلاحيات وأدوار متعددة", "تقارير ولوحات بيانات", "QR وحجوزات ومدفوعات"],
-      },
-      {
-        title: "سرعة وسيو تقني",
-        tag: "أداء",
-        desc: "تحسين Core Web Vitals والبيانات المنظمة، لأن الثانية الزائدة تكلّف طلبات.",
-        bullets: ["Lighthouse وCore Web Vitals", "Schema وبيانات منظمة", "تحسين الصور والخطوط", "سيو داخلي للصفحات"],
-      },
-      {
-        title: "استضافة ودومين وبريد ودعم",
-        tag: "تشغيل",
-        desc: "البنية التحتية كاملة، ثم متابعة تُبقي الموقع سريعًا وآمنًا.",
-        bullets: ["استضافة سحابية ونشر", "DNS ودومين وSSL", "بريد رسمي للشركة", "نسخ احتياطي وتحديثات"],
-      },
-    ],
-  },
-  process: {
-    kicker: "طريقة الشغل",
-    branch: "main · مشروعك",
-    merged: "تم الدمج والإطلاق",
-    title: "من أول رسالة",
-    titleAccent: "حتى الإطلاق.",
+  about: {
+    title: "مين",
+    accent: "مصطفى؟",
+    text: "بشتغل في تلات حاجات بتكمّل بعض: سوفت وير، وسيو، وماركتنج. ببني الموقع أو المتجر أو النظام من أول سطر، وبظبطه عشان يظهر في جوجل، وبعرف أجيب له الناس بالإعلانات. وبتكلم بالعربي عن كل اللي اتعلمته.",
+    cv: "نزّل الـ CV",
+    drag: "امسك أي واحدة وارميها",
+    stickers: ["React", "Next.js", "TypeScript", "WordPress", "Shopify", "سلة", "GSAP", "Node.js", "Strapi", "n8n", "Claude Code", "MySQL", "NestJS", "SEO"],
     steps: [
-      { title: "مكالمة 15 دقيقة", desc: "نفهم هدفك التجاري أولًا — المبيعات، الطلبات، الوقت الذي تريد توفيره — ثم الشكل.", meta: "مجانًا" },
-      { title: "خطة وعرض مكتوب", desc: "نطاق واضح، مراحل، وتاريخ تسليم. لا مفاجآت في الفاتورة.", meta: "خلال 24 ساعة" },
-      { title: "تصميم وتنفيذ أمامك", desc: "رابط معاينة مباشر تتابع عليه كل مرحلة وتعلّق عليه قبل الإطلاق.", meta: "معاينة مباشرة" },
-      { title: "إطلاق وتسليم", desc: "نشر، سيو تقني، وتدريب فريقك على لوحة التحكم. الكود والحسابات ملكك.", meta: "ملكية كاملة" },
+      { y: "2021", t: "اتخرجت من تجارة، محاسبة", at: "جامعة طنطا" },
+      { y: "2024", t: "مطوّر React ومتخصص WordPress", at: "ABG" },
+      { y: "2025", t: "بدأت شغل حر", at: "مصر والسعودية" },
+      { y: "2026", t: "مطوّر ويب", at: "Fast Tracks" },
     ],
   },
-  proof: {
-    kicker: "بالأرقام",
-    stats: [
-      { value: 18, suffix: "+", label: "مشروع منفّذ" },
-      { value: 4, suffix: "", label: "منصات: سلة، شوبيفاي، ووردبريس، وNext.js" },
-      { value: 3, suffix: "", label: "دول: مصر · السعودية · بريطانيا" },
-      { value: 24, suffix: "س", label: "أقصى وقت للرد" },
-    ],
-    clients: "وثق بنا",
+  now: {
+    title: "دلوقتي",
+    cairo: "الساعة عندي في القاهرة",
+    day: "صاحي وبشتغل",
+    night: "غالبًا نايم",
+    learnT: "اتعلمت مؤخرًا",
+    learn: ["NestJS", "SEO", "Media Buying"],
+    teachT: "بشرح بالعربي",
+    teach: "بتكلم عن كل اللي اتعلمته، خطوة بخطوة",
   },
-  builder: {
-    kicker: "الخطوة التالية",
-    title: "احجز رحلة مشروعك",
-    titleAccent: "من الفكرة إلى الإطلاق.",
-    sub: "أربعة أسئلة سريعة ثم بياناتك — ويصلني طلبك مباشرة، وأرد عليك خلال 24 ساعة.",
-    groups: {
-      type: { label: "ماذا تحتاج؟", options: ["متجر إلكتروني", "موقع شركة", "نظام / تطبيق ويب", "منصة تعليمية", "شراكة لوكالة", "تطوير موقع حالي"] },
-      platform: { label: "على أي منصة؟", options: ["Shopify", "سلة", "WooCommerce", "WordPress", "Next.js مخصص", "لا أعرف — انصحني"] },
-      timeline: { label: "متى تريد الإطلاق؟", options: ["في أسرع وقت", "خلال شهر", "خلال 2–3 أشهر", "أستكشف فقط"] },
-      budget: { label: "الميزانية التقريبية؟", options: ["أقل من 15 ألف ج.م", "15 – 40 ألف ج.م", "40 – 100 ألف ج.م", "أكثر من 100 ألف ج.م", "أفضّل أن نتناقش"] },
-    },
-    contactQ: "آخر خطوة: كيف أتواصل معك؟",
-    step: "سؤال",
-    of: "من",
-    back: "رجوع",
-    skip: "تخطَّ",
-    keys: "تقدر تضغط رقم الاختيار من الكيبورد",
-    ticket: {
-      title: "بطاقة صعود",
-      sub: "مشروع جديد",
-      fromCode: "IDEA",
-      toCode: "LIVE",
-      from: "الفكرة",
-      to: "الإطلاق",
-      project: "المشروع",
-      platform: "المنصة",
-      depart: "الإقلاع",
-      cls: "الدرجة",
-      passenger: "المسافر",
-      gate: "التواصل",
-      no: "رقم الحجز",
-      stamp: "تم الحجز",
-      foot: "رد خلال 24 ساعة · بلا أي التزام",
-    },
-    name: "الاسم",
-    namePh: "مثال: أحمد محمد",
-    phone: "واتساب / هاتف",
-    phonePh: "مثال: 966 5X XXX XXXX+",
-    email: "البريد الإلكتروني",
-    emailPh: "مثال: name@company.com",
-    notes: "تفاصيل إضافية (اختياري)",
-    notesPh: "مثال: عندي متجر على سلة وأريد زيادة المبيعات…",
-    sendForm: "أرسل الطلب",
-    sentTitle: "وصلني طلبك ✓",
-    again: "طلب جديد",
-    errName: "اكتب اسمك",
-    errEmail: "اكتب بريدًا إلكترونيًا صحيحًا",
-    errPhone: "اكتب رقم هاتف صحيحًا",
-    sending: "جارٍ الإرسال…",
-    sent: "وصلني طلبك. سأتواصل معك خلال 24 ساعة.",
-    error: "حدث خطأ. جرّب واتساب مباشرة.",
-    required: "اكتب اسمك ورقمك أولًا",
-    waIntro: "طلب مشروع جديد من الموقع:",
+  talk: {
+    title: "يلا نتكلم.",
+    sub: "شغل، فكرة، أو سؤال في الكود. بقرا كل رسالة بنفسي.",
+    name: "اسمك",
+    namePh: "مثلًا: أحمد علي",
+    phone: "موبايلك",
+    phonePh: "مثلًا: 01012345678",
+    email: "إيميلك",
+    emailPh: "name@example.com",
+    msg: "عايز تقول إيه؟",
+    msgPh: "اكتب براحتك…",
+    send: "ابعت",
+    sending: "بيتبعت…",
+    sentT: "وصلت!",
+    sentS: "شكرًا ليك، هرد عليك في أقرب وقت.",
+    again: "ابعت رسالة تانية",
+    error: "الرسالة ماتبعتتش. جرّب تاني، أو كلّمني على واتساب.",
+    errs: { name: "اكتب اسمك", phone: "اكتب رقم صحيح", email: "اكتب إيميل صحيح" },
   },
   footer: {
-    big: "لنبنِ شيئًا يبيع.",
-    lead: "عندك فكرة، أو متجر، أو موقع لا يبيع؟ رسالة واحدة تكفي لنبدأ.",
-    time: "الساعة في القاهرة الآن",
-    open: "متاح الآن — أرد عادةً خلال ساعات",
-    closed: "خارج ساعات العمل — سأرد صباحًا",
-    copy: "نسخ",
-    copied: "تم النسخ ✓",
+    big: "نوّرت.",
+    lead: "وصلت لآخر الصفحة، بس مش لآخر الكلام.",
+    shut: "اقفل اللابتوب وارجع للأول",
     nav: "الصفحة",
-    contactT: "تواصل",
-    social: "تابعني",
-    role: "مطوّر متاجر ومواقع وأنظمة",
-    made: "صُمم وبُرمج يدويًا في القاهرة",
-    band: "متاجر · مواقع · أنظمة",
-    core: "كل الطرق تؤدي لمشروعك",
-    pins: "اقترب من أي رابط وشاهد الإشارة",
-    lift: "للأعلى",
-    floor: "الطابق",
+    made: "متصمم ومكتوب بالإيد في القاهرة",
+    lift: "لفوق",
+    floor: "الدور",
     ground: "الأرضي",
-    going: "صاعد…",
-    chat: "تكلم معايا الآن",
-    quote: "اطلب عرض سعر",
-    nameAr: "مصطفى حمدي",
-    hiring: "تبحث عن مطوّر بدوام كامل؟",
-    cv: "حمّل السيرة الذاتية",
-    email: "البريد",
-    phone: "الهاتف",
+    going: "طالع…",
+    chat: "كلّمني",
+    cv: "نزّل الـ CV",
     whatsapp: "واتساب",
-    location: "القاهرة، مصر — نعمل مع عملاء حول العالم",
-    rights: "جميع الحقوق محفوظة",
-    top: "للأعلى",
-    credits: "الفيديوهات: Pexels",
+    rights: "كل الحقوق محفوظة",
   },
-  cursor: { open: "افتح", drag: "اسحب", hold: "اضغط", play: "شاهد" },
 };
-
-export type Copy = typeof ar;
 
 const en: Copy = {
   meta: {
-    title: "Mostafa Hamdi | Custom-coded stores, sites & systems that sell",
-    description:
-      "I design and engineer Shopify, Salla and WooCommerce stores, company websites and custom Next.js systems for clients in Egypt and Saudi Arabia. Hand-written code, built to turn visitors into customers.",
+    title: "Mostafa Hamdi | Software, SEO & Marketing",
+    description: "I'm Mostafa Hamdi. I build websites, stores and systems with Next.js, WordPress and Shopify, and work on SEO and marketing. My work, my story and how to reach me.",
   },
+  wa: "Hi Mostafa, I just saw your portfolio and wanted to say hello.",
   nav: {
     work: "Work",
-    services: "Services",
-    process: "Process",
+    about: "About",
+    now: "Now",
     contact: "Contact",
-    cta: "Start a project",
+    cta: "Say hello",
     lang: "عربي",
     langHref: "/",
     menu: "Menu",
     close: "Close",
-    sections: { top: "Start", leak: "Why it doesn't sell", faq: "FAQ", work: "Work", services: "Services", process: "Process", contact: "Contact" },
-    online: "Available",
+    sections: { top: "Home", work: "Work", about: "About", now: "Now", contact: "Contact" },
     preview: {
-      work: "projects live right now",
-      workCta: "Open the archive",
-      services: "Everything you need to sell online",
-      process: "From first message to launch",
+      work: "projects I worked on",
+      workCta: "See the work",
+      about: "From Tanta University to today",
+      now: "What I work with every day",
       contactTitle: "Mostafa Hamdi",
-      contactSub: "Usually replies within hours",
-      contactMsg: "Hi! Tell me about your project 👋",
-      contactCta: "Start the chat on WhatsApp",
+      contactSub: "Cairo, Egypt",
+      contactMsg: "Hey! What's up? 👋",
+      contactCta: "Message me on WhatsApp",
     },
   },
   hero: {
-    eyebrow: "Mostafa Hamdi — custom-coded stores, sites & systems",
-    line1: "Websites that sell.",
-    line2: "Not websites that sit.",
-    sub: "I design and engineer Shopify, Salla and WooCommerce stores, company sites and custom systems — hand-written code shaped around your customer and how you sell, never a tweaked template.",
-    ctaPrimary: "Book a 15-min call",
-    ctaSecondary: "See the work",
-    wa: "Hi Mostafa, I saw your site and I'd like to book a 15-minute call about my project.",
-    scrollHint: "Scroll — and watch a website build itself",
-    stages: [
-      { k: "Idea", t: "Every project starts as a sketch." },
-      { k: "Code", t: "I turn it into clean, hand-written code." },
-      { k: "Design", t: "Then a design that only looks like you." },
-      { k: "Sales", t: "And then the part that matters: orders." },
+    im: "I'm",
+    name: "Mostafa Hamdi",
+    role: "I build websites, stores and systems, and help people find them",
+    follow: "Follow me",
+    does: [
+      { t: "Software", d: "I build the site, store or system" },
+      { t: "SEO", d: "I help it show up on Google" },
+      { t: "Marketing", d: "I bring people to it with ads" },
     ],
-    toasts: [
-      { icon: "cart", title: "New order", body: "Classic watch · EGP 1,250", meta: "now" },
-      { icon: "chat", title: "WhatsApp", body: "“Is size 42 in stock?”", meta: "1 min" },
-      { icon: "star", title: "New review", body: "★★★★★ “Delivery was fast”", meta: "3 min" },
-      { icon: "box", title: "Shipped", body: "Order #1042 is on its way", meta: "5 min" },
-    ],
-    revenue: "Today's sales",
-    currency: "EGP",
-    local: "Cairo",
-    available: "Open for new projects",
-  },
-  segments: {
-    kicker: "First things first",
-    title: "Tell me who you are,",
-    titleAccent: "I'll tell you how we win.",
-    sub: "Every audience has a different problem. Pick the one that sounds like you — the page will rearrange itself for you.",
-    problemLabel: "The problem today",
-    solutionLabel: "What we'll build",
-    proofLabel: "Real work for the same kind of client",
-    items: [
-      {
-        id: "ecommerce",
-        tab: "Store owner",
-        who: "Shopify, Salla & WooCommerce stores in Egypt and the Gulf",
-        problems: [
-          "Traffic is there. Orders aren't.",
-          "Your store looks like hundreds of others on the same theme.",
-          "Every new feature = another app, another subscription, more lag.",
-        ],
-        solutions: [
-          "A custom theme built around your product and buyer",
-          "Conversion tools: sticky buy button, bundles, pair-with, order tracking",
-          "Fast pages without a pile of apps",
-        ],
-        message: "Your visitors already showed up. Let's make your store close the sale.",
-        proof: ["gbw", "cottonil", "asia"],
-        cta: "I want more sales from the same traffic",
-        wa: "Hi Mostafa, I run an online store and want more sales from the same traffic. Can we talk?",
-      },
-      {
-        id: "business",
-        tab: "Service company",
-        who: "Service, consulting, travel and supply companies",
-        problems: [
-          "The site shows information — it doesn't bring clients.",
-          "The Arabic or English version is missing or machine-translated.",
-          "Visitors leave before they ever get in touch.",
-        ],
-        solutions: [
-          "A bilingual site that explains your value on the first screen",
-          "Clear routes to contact: WhatsApp, form, direct call",
-          "Technical SEO and speed so you show up when they search",
-        ],
-        message: "Your website is your first meeting with a client. Let's make it win the meeting.",
-        proof: ["tarik", "fasttracks", "ggs"],
-        cta: "I want a site that brings leads",
-        wa: "Hi Mostafa, I run a service company and want a website that brings in clients, not just information.",
-      },
-      {
-        id: "education",
-        tab: "Teacher / center",
-        who: "Teachers, tutoring centers and learning platforms",
-        problems: [
-          "Attendance lives in a notebook, payments live in memory.",
-          "Parents ask on WhatsApp all day long.",
-          "Groups and bookings get tangled every term.",
-        ],
-        solutions: [
-          "QR attendance in seconds",
-          "Payments, receipts and overdue tracking",
-          "Separate logins for students, parents and staff",
-          "A personal site with group and course booking",
-        ],
-        message: "You focus on teaching. The system handles the rest.",
-        proof: ["rewaq", "chemistry", "math"],
-        cta: "I want a system for my center",
-        wa: "Hi Mostafa, I'm a teacher / I run a center and need an attendance & payments system or a personal site.",
-      },
-      {
-        id: "startup",
-        tab: "Product founder",
-        who: "Founders and startups that need a custom system",
-        problems: [
-          "Off-the-shelf software doesn't fit how you work.",
-          "Per-seat subscriptions grow every month.",
-          "Big-agency quotes are bigger than your launch budget.",
-        ],
-        solutions: [
-          "A first version (MVP) on Next.js, ready to scale",
-          "Dashboards, roles and reports shaped to your workflow",
-          "Integrations with payment gateways and any API",
-        ],
-        message: "Your idea isn't a template. It shouldn't be built on one.",
-        proof: ["aura", "metaspace", "rewaq"],
-        cta: "I want to build version one",
-        wa: "Hi Mostafa, I have a product / system idea and want to build the first version.",
-      },
-      {
-        id: "agency",
-        tab: "Marketing agency",
-        who: "Marketing and design agencies that need a dev partner",
-        problems: [
-          "You close the client — then delivery slips.",
-          "Freelancers vanish halfway through the project.",
-          "Beautiful designs get built worse than they were drawn.",
-        ],
-        solutions: [
-          "A white-label development partner under your brand",
-          "Pixel-faithful builds of your designs",
-          "Direct communication and written delivery dates",
-        ],
-        message: "You sell and create. I deliver — under your name.",
-        proof: ["sharkup", "lenix", "babel"],
-        cta: "I want a dev partner for my agency",
-        wa: "Hi Mostafa, we're an agency looking for a white-label development partner.",
-      },
+    work: "See my work",
+    talk: "Let's talk",
+    badge: "LET'S TALK ✦ SAY HELLO ✦ ",
+    skillsT: "Press one and watch the screen",
+    skills: [
+      { n: "Next.js", p: "repin" },
+      { n: "Shopify", p: "gbw" },
+      { n: "Salla", p: "cottonil" },
+      { n: "Systems", p: "rewaq" },
+      { n: "WordPress", p: "sharkup" },
+      { n: "Stores", p: "asia" },
     ],
   },
-  marquee: ["Shopify", "Salla", "WooCommerce", "WordPress", "Next.js", "React", "Elementor", "Liquid", "Twig", "Tailwind", "Technical SEO", "Dashboards"],
+  strip: "People I've worked with",
+  marquee: ["Next.js", "React", "WordPress", "Shopify", "Salla", "WooCommerce", "TypeScript", "GSAP", "Liquid", "Node.js", "Strapi", "n8n"],
   work: {
-    kicker: "The archive",
-    title: "Real work,",
-    titleAccent: "live right now.",
-    sub: "Stores, systems and sites for clients in Egypt, Saudi Arabia and the UK. Open any of them and try it yourself.",
-    filters: { all: "All", shopify: "Shopify", salla: "Salla", wordpress: "WordPress", custom: "Custom code" },
-    forYou: "Fits you",
+    title: "Things I",
+    accent: "built by hand",
+    sub: "These five are my favourites.",
+    all: "All my work",
+    filters: { all: "All", shopify: "Shopify", salla: "Salla", wordpress: "WordPress", custom: "Next.js" },
     visit: "Open the site",
-    private: "Private build",
-    open: "Open",
-    indexTitle: "Full index",
-    empty: "No projects with this filter yet.",
-    dragHint: "Drag the windows around — click any window to open the project",
-    tidy: "Tidy up",
-    scatter: "Scatter",
-    close: "Close",
-    platform: "Platform",
-    sector: "Sector",
+    private: "Not public",
+    more: "Show me the rest",
+    less: "That's enough",
   },
-  compare: {
-    kicker: "The difference is in the details",
-    title: "Same product.",
-    titleAccent: "Different outcome.",
-    sub: "Drag the line. On one side, an untouched template. On the other, a page built to sell.",
-    template: "Stock template",
-    custom: "Built to sell",
-    drag: "Drag",
-    notes: [
-      "A buy button that stays with the shopper while they scroll",
-      "“Viewing now” creates real demand signals",
-      "Bundles and pair-with lift order value",
-      "Choosing a delivery slot removes the last doubt",
-    ],
-    product: "Classic leather watch",
-    price: "EGP 1,250",
-    viewers: "14 people viewing now",
-    bundle: "Add the strap: save 15%",
-    delivery: "Delivery: tomorrow 2–6 pm",
-    add: "Add to cart",
-  },
-  services: {
-    kicker: "Services",
-    title: "Search for what",
-    titleAccent: "you need.",
-    searchPh: "Search a service…",
-    suggestions: ["store", "WhatsApp", "speed", "system", "domain"],
-    none: "No match — tell me what you need on WhatsApp.",
-    keys: "↑ ↓ to move · ↵ to request",
-    ask: "Request this service",
-    askWa: "Hi Mostafa, I'm interested in:",
-    results: "results",
-    items: [
-      {
-        title: "Shopify & Salla stores",
-        tag: "E-commerce",
-        desc: "Fully custom themes in Liquid and Twig, with conversion features built into the theme instead of paid apps.",
-        bullets: ["Custom Online Store 2.0 theme", "Sticky add-to-cart & buy now", "Bundles & pair-with", "Order tracking & product personalisation"],
-      },
-      {
-        title: "WooCommerce & WordPress",
-        tag: "Sites & stores",
-        desc: "Themes coded from scratch, bilingual from day one, with an admin your team actually understands.",
-        bullets: ["Custom theme, no heavy page builders", "Arabic + English at the core", "Custom plugins & checkout logic", "Speed & technical SEO"],
-      },
-      {
-        title: "Systems & web apps",
-        tag: "Next.js · React",
-        desc: "Dashboards, CRMs, learning and affiliate platforms — shaped to the way you work.",
-        bullets: ["MVPs ready to scale", "Roles & permissions", "Reports & data dashboards", "QR, bookings & payments"],
-      },
-      {
-        title: "Speed & technical SEO",
-        tag: "Performance",
-        desc: "Core Web Vitals and structured data — because every extra second costs orders.",
-        bullets: ["Lighthouse & Core Web Vitals", "Schema & structured data", "Image & font optimisation", "On-page SEO"],
-      },
-      {
-        title: "Hosting, domain, email & care",
-        tag: "Operations",
-        desc: "The whole infrastructure, then ongoing care that keeps the site fast and safe.",
-        bullets: ["Cloud hosting & deployment", "DNS, domain & SSL", "Business email", "Backups & updates"],
-      },
-    ],
-  },
-  process: {
-    kicker: "How we work",
-    branch: "main · your-project",
-    merged: "Merged & live",
-    title: "From first message",
-    titleAccent: "to launch.",
+  about: {
+    title: "Who is",
+    accent: "Mostafa?",
+    text: "I work on three things that complete each other: software, SEO and marketing. I build the website, store or system from the first line, set it up to show on Google, and know how to bring people to it with ads. And I talk in Arabic about everything I've learned.",
+    cv: "Download my CV",
+    drag: "Grab one and throw it",
+    stickers: ["React", "Next.js", "TypeScript", "WordPress", "Shopify", "Salla", "GSAP", "Node.js", "Strapi", "n8n", "Claude Code", "MySQL", "NestJS", "SEO"],
     steps: [
-      { title: "A 15-minute call", desc: "We start with your business goal — sales, leads, hours saved — then the look.", meta: "Free" },
-      { title: "Written plan & quote", desc: "Clear scope, milestones and a delivery date. No surprises on the invoice.", meta: "Within 24h" },
-      { title: "Built in front of you", desc: "A live preview link where you follow every stage and comment before launch.", meta: "Live preview" },
-      { title: "Launch & handover", desc: "Deployment, technical SEO and training for your team. The code and accounts are yours.", meta: "Full ownership" },
+      { y: "2021", t: "Graduated in accounting", at: "Tanta University" },
+      { y: "2024", t: "React developer & WordPress specialist", at: "ABG" },
+      { y: "2025", t: "Went freelance", at: "Egypt & Saudi Arabia" },
+      { y: "2026", t: "Web developer", at: "Fast Tracks" },
     ],
   },
-  proof: {
-    kicker: "By the numbers",
-    stats: [
-      { value: 18, suffix: "+", label: "projects shipped" },
-      { value: 4, suffix: "", label: "platforms: Shopify · Salla · WordPress · Next.js" },
-      { value: 3, suffix: "", label: "countries: Egypt · Saudi Arabia · UK" },
-      { value: 24, suffix: "h", label: "maximum reply time" },
-    ],
-    clients: "Trusted by",
+  now: {
+    title: "Right now",
+    cairo: "My time in Cairo",
+    day: "Awake and working",
+    night: "Probably asleep",
+    learnT: "Recently learned",
+    learn: ["NestJS", "SEO", "Media Buying"],
+    teachT: "Teaching in Arabic",
+    teach: "I talk about everything I've learned, step by step",
   },
-  builder: {
-    kicker: "Next step",
-    title: "Book your project's flight",
-    titleAccent: "from idea to launch.",
-    sub: "Four quick questions, then your details — your request lands straight with me and I reply within 24 hours.",
-    groups: {
-      type: { label: "What do you need?", options: ["Online store", "Company website", "System / web app", "Learning platform", "Agency partnership", "Improve my current site"] },
-      platform: { label: "Which platform?", options: ["Shopify", "Salla", "WooCommerce", "WordPress", "Custom Next.js", "Not sure — advise me"] },
-      timeline: { label: "When do you want to launch?", options: ["As soon as possible", "Within a month", "In 2–3 months", "Just exploring"] },
-      budget: { label: "Rough budget?", options: ["Under EGP 15k", "EGP 15k – 40k", "EGP 40k – 100k", "Over EGP 100k", "Let's discuss"] },
-    },
-    contactQ: "Last step: how do I reach you?",
-    step: "Question",
-    of: "of",
-    back: "Back",
-    skip: "Skip",
-    keys: "Tip: press the option's number on your keyboard",
-    ticket: {
-      title: "Boarding pass",
-      sub: "New project",
-      fromCode: "IDEA",
-      toCode: "LIVE",
-      from: "Idea",
-      to: "Launch",
-      project: "Project",
-      platform: "Platform",
-      depart: "Departure",
-      cls: "Class",
-      passenger: "Passenger",
-      gate: "Contact",
-      no: "Booking ref",
-      stamp: "Booked",
-      foot: "Reply within 24h · no commitment",
-    },
-    name: "Name",
-    namePh: "e.g. Sarah Ahmed",
-    phone: "WhatsApp / phone",
-    phonePh: "e.g. +966 5X XXX XXXX",
-    email: "Email",
-    emailPh: "e.g. name@company.com",
-    notes: "Anything else? (optional)",
-    notesPh: "e.g. I run a Salla store and want more sales…",
-    sendForm: "Send request",
-    sentTitle: "Request received ✓",
-    again: "New request",
-    errName: "Add your name",
-    errEmail: "Add a valid email",
-    errPhone: "Add a valid phone number",
+  talk: {
+    title: "Let's talk.",
+    sub: "Work, an idea or a code question. I read every message myself.",
+    name: "Your name",
+    namePh: "e.g. Sara Ahmed",
+    phone: "Your phone",
+    phonePh: "e.g. +20 101 234 5678",
+    email: "Your email",
+    emailPh: "name@example.com",
+    msg: "What's on your mind?",
+    msgPh: "Take your time…",
+    send: "Send",
     sending: "Sending…",
-    sent: "Got it. I'll be in touch within 24 hours.",
-    error: "Something went wrong. Try WhatsApp directly.",
-    required: "Add your name and number first",
-    waIntro: "New project request from the site:",
+    sentT: "Got it!",
+    sentS: "Thank you. I'll reply as soon as I can.",
+    again: "Send another",
+    error: "The message didn't send. Try again, or message me on WhatsApp.",
+    errs: { name: "Add your name", phone: "Add a valid phone", email: "Add a valid email" },
   },
   footer: {
-    big: "Let's build something that sells.",
-    lead: "Got an idea, a store, or a site that doesn't sell? One message is enough to start.",
-    time: "Time in Cairo right now",
-    open: "Available now — I usually reply within hours",
-    closed: "After hours — I'll reply in the morning",
-    copy: "Copy",
-    copied: "Copied ✓",
+    big: "Thanks for coming.",
+    lead: "This is the end of the page, not the end of the conversation.",
+    shut: "Close the laptop, back to the start",
     nav: "Page",
-    contactT: "Contact",
-    social: "Follow",
-    role: "Stores, websites & systems developer",
-    made: "Designed & hand-coded in Cairo",
-    band: "Stores · Websites · Systems",
-    core: "Every route leads to your project",
-    pins: "Hover any link and watch the signal",
+    made: "Designed and hand-coded in Cairo",
     lift: "Back to top",
     floor: "Floor",
     ground: "Ground",
     going: "Going up…",
-    chat: "Chat with me now",
-    quote: "Request a quote",
-    nameAr: "مصطفى حمدي",
-    hiring: "Hiring a full-time developer?",
+    chat: "Message me",
     cv: "Download my CV",
-    email: "Email",
-    phone: "Phone",
     whatsapp: "WhatsApp",
-    location: "Cairo, Egypt — working with clients worldwide",
     rights: "All rights reserved",
-    top: "Back to top",
-    credits: "Footage: Pexels",
   },
-  cursor: { open: "Open", drag: "Drag", hold: "Hold", play: "Watch" },
 };
 
 export const copy: Record<Lang, Copy> = { ar, en };

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { waLink } from "@/content/copy";
 import { useSite, prefersReducedMotion } from "./site-context";
 
-const FLOORS = ["top", "leak", "work", "services", "process", "faq", "contact"] as const;
+const FLOORS = ["top", "work", "about", "now", "contact"] as const;
 type Floor = (typeof FLOORS)[number];
 
 type LenisLike = { scrollTo: (y: number, o?: { duration?: number; onComplete?: () => void }) => void };
@@ -19,6 +19,7 @@ export default function Floaters() {
   const { t } = useSite();
   const f = t.footer;
   const [show, setShow] = useState(false);
+  const [up, setUp] = useState(false);
   const [floor, setFloor] = useState(0);
   const [ride, setRide] = useState<"idle" | "closing" | "moving" | "ding">("idle");
   const [bubble, setBubble] = useState(false);
@@ -27,10 +28,15 @@ export default function Floaters() {
 
   useEffect(() => {
     let raf = 0;
+    let last = window.scrollY;
     const set = () => {
       raf = 0;
       const y = window.scrollY;
       setShow(y > window.innerHeight * 0.6);
+      if (Math.abs(y - last) > 6) {
+        setUp(y < last);
+        last = y;
+      }
       let cur = 0;
       FLOORS.forEach((id, i) => {
         const el = document.getElementById(id);
@@ -86,10 +92,10 @@ export default function Floaters() {
   const label = ride === "moving" || ride === "closing" ? f.going : floor === 0 ? f.ground : `${f.floor} ${led} · ${t.nav.sections[id]}`;
 
   return (
-    <div className={`fl${show || ride !== "idle" ? " is-show" : ""}`}>
+    <div className={`fl${show || ride !== "idle" ? " is-show" : ""}${up || ride !== "idle" ? " is-up" : ""}`}>
       <a
         className={`fl__wa${bubble ? " is-hi" : ""}`}
-        href={waLink(t.hero.wa)}
+        href={waLink(t.wa)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={f.chat}
