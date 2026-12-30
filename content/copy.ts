@@ -5,7 +5,7 @@ export type Lang = "ar" | "en";
 export const contact = {
   whatsapp: "201207715484",
   phoneDisplay: "+20 120 771 5484",
-  email: "info@mostafahamdi.com",
+  email: "mostafa.hamdi.dev@gmail.com",
   cv: "/Mostafa-Hamdi-CV.pdf",
   formEndpoint:
     "https://script.google.com/macros/s/AKfycbwHPBPo4NIhk7oj3Q1dBulwouKY9j6yqfd3wpWwkjk9PqnGXajKiESah14-ZquqgBrnSA/exec",
