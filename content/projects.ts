@@ -40,7 +40,7 @@ export const projects: Project[] = [
       en: "Multi-center management for tutoring centers: QR attendance in seconds, payments and receipts, and separate logins for staff, students and parents.",
     },
     platform: "custom",
-    image: "/work/rewaq.png",
+    image: "/work/rewaq-home.webp",
     url: "https://newcenterk.vercel.app/",
     tech: ["Next.js", "React", "Tailwind", "GSAP", "Zod"],
   },
